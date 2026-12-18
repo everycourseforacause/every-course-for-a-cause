@@ -459,6 +459,8 @@ def main():
         ver=VER, charity=CHARITY, charity_about=CHAPTER["charity"]["about"], chapter=CHAPTER["chapter"],
         place=CHAPTER["place"], starts=CHAPTER["starts"], helpline=CHAPTER["helpline"],
         match_rule=MATCH_RULE, fundraiser=fundraiser_html(),
+        # the hero's donate button: the Givealittle page once there is one, the cause section until then
+        donate_url=html.escape(CHAPTER["fundraiser"].get("page") or "#cause"),
         site=SITE, districts_n=len(DISTRICTS), kiwi=kiwi_row(4.5),
     )
     pages = [SITE]
