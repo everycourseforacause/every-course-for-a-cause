@@ -678,6 +678,29 @@ dt .kiwis { margin: 0 0 0 .5rem; }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+/* ---------- cream pages ----------
+   The light parts of the site sit on the warm cream of "Why every course", with navy ink and gold
+   in place of the old greens, so the whole page reads as the navy-and-gold of the top. */
+:root { --cream: #f7f0dc; --cream-deep: #efe3bf; --cream-rule: #e2d3a8; --cream-hi: #fcf8ec; --navy-mid: #2c4a72; }
+body { background: var(--cream); }
+.label { color: var(--navy-mid); }
+.board .label, .explorer .label { color: var(--tussock); }
+.districts .section-head .label, .match .label { color: var(--navy-mid); }
+.route-rows, .match-card, .district-rows, .stats, .facts, .near-list, .clubs, .scorecard { background: var(--cream-hi); }
+.route-rows li + li, .district-rows li + li, .ledger, .ledger > div, .field, .field label, .match-preview { border-color: var(--cream-rule); }
+.route-rows li::before { border-left-color: var(--ink); }
+.route-rows li::after { background: var(--cream-hi); border-color: var(--ink); }
+.route-rows li.done::after { background: var(--ink); }
+.route-rows li.now::after { background: var(--tussock); border-color: var(--ink); }
+.r-now { background: var(--tussock); color: var(--ink); }
+.route-rows .r-break { background: var(--cream-deep); }
+.route-rows .r-break::after { background: var(--cream-deep); }
+.match-preview { background: var(--cream); }
+.field label b { color: var(--ink); }
+.field label { background: var(--cream-hi); }
+.clubs tbody tr:hover, .count { background: var(--cream); }
+.questions .ledger dt { color: var(--ink); }
+.questions h2::after { content: ""; display: block; width: 3.2rem; height: 5px; margin-top: .55em; background: var(--tussock); }
 @media print {
   .masthead, .explorer, .footer ul, .match-card { display: none; }
   .board { background: none; color: var(--ink); }
