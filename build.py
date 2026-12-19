@@ -28,6 +28,7 @@ INSTAGRAM_DM = CHAPTER["social"]["instagram_dm"]
 EMAIL = CHAPTER["social"].get("email") or ""
 YOUTUBE = CHAPTER["social"]["youtube"]
 CHARITY = CHAPTER["charity"]["name"]
+GIVE_PAGE = CHAPTER["fundraiser"].get("page") or ""
 BETTERMAN = CHAPTER["charity"]["url"]
 MATCH_RULE = ('Beat me and I donate {amount} to {charity}. If I beat you, you can give whatever you’re comfortable with. There’s no obligation.'
               .format(amount=CHAPTER["match"]["amount"], charity=CHARITY))
@@ -182,12 +183,16 @@ FAQ = [
     ("How do the matches work?",
      "A round against a local golfer at their home club. " + MATCH_RULE),
     ("Can I donate as well?",
-     "Yes please. The Givealittle page and a live total go in the cause section at the top of this "
-     "site as soon as the page is set up. Until then you can give to BetterMan directly at "
-     f'<a href="{BETTERMAN}" rel="noopener">betterman.org.nz</a>.'),
+     (f'Yes please. The fundraiser is live on <a href="{html.escape(GIVE_PAGE)}" rel="noopener">Givealittle</a>, '
+      "and every dollar goes to BetterMan. The Donate button at the top of this page takes you straight there, "
+      "and you don’t need to play me first."
+      if GIVE_PAGE else
+      "Yes please. The Givealittle page and a live total go in the cause section at the top of this "
+      "site as soon as the page is set up. Until then you can give to BetterMan directly at "
+      f'<a href="{BETTERMAN}" rel="noopener">betterman.org.nz</a>.')),
     ("How do I get a match?",
-     'Fill in the <a href="#match">match card</a> and send me the message on Instagram, or message '
-     "@everycourseforacause with your home club, your handicap and when you’re free."),
+     'Fill in the <a href="#match">match card</a> and email it to me, or send it on Instagram to '
+     "@everycourseforacause, with your home club, your handicap and when you’re free."),
     ("When will you be at my club?",
      f'Follow <a href="{INSTAGRAM}" rel="noopener">@everycourseforacause</a> on Instagram for where I’m heading '
      "next. Each club on the map changes to played after the round."),
