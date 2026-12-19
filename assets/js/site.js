@@ -317,7 +317,7 @@
         list.appendChild(empty);
       }
       empty.textContent = fState.value === 'done' && !clubs.some(function (c) { return c.p; })
-        ? 'Nothing played yet. The first round is in January 2027.'
+        ? 'Nothing played yet. The first round is on 27 December 2026.'
         : 'No club matches that. Try a town name, or clear the filters.';
     } else if (empty) {
       empty.remove();
@@ -423,8 +423,8 @@
     if (dots[selected]) dots[selected].classList.add('on');
     if (markers[selected]) {
       markers[selected].setStyle(markerStyle(c, true)).bringToFront();
-      // zoom right in, so the satellite view shows the course itself
-      map.flyTo(c.ll, Math.max(map.getZoom(), 17), { animate: true, duration: 1.2 });
+      // zoom in far enough to see the course and the country around it (zoom in further from there if you like)
+      map.flyTo(c.ll, Math.max(map.getZoom(), 15), { animate: true, duration: 1.2 });
     }
     showCard(c);
   }
@@ -485,6 +485,29 @@
       });
       markers[c.id] = m.addTo(map);
     });
+
+    // A button under + and −: close the club and fly back out to the whole island.
+    var island = L.latLngBounds(clubs.map(function (c) { return c.ll; })).pad(0.08);
+    var Reset = L.Control.extend({
+      options: { position: 'topleft' },
+      onAdd: function () {
+        var bar = L.DomUtil.create('div', 'leaflet-bar map-reset');
+        var b = L.DomUtil.create('a', '', bar);
+        b.href = '#map';
+        b.setAttribute('role', 'button');
+        b.title = 'Show the whole South Island';
+        b.setAttribute('aria-label', 'Show the whole South Island');
+        b.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5M17 8V3h-5M3 12v5h5M17 12v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg><span>Whole island</span>';
+        L.DomEvent.disableClickPropagation(bar);
+        L.DomEvent.on(b, 'click', function (e) {
+          L.DomEvent.preventDefault(e);
+          select(null);
+          map.flyToBounds(island, { maxZoom: 12, duration: 1.2 });
+        });
+        return bar;
+      }
+    });
+    map.addControl(new Reset());
     applyFilters(true);
     if (wanted) {
       select(wanted, { scrollList: true });

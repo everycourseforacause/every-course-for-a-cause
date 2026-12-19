@@ -316,6 +316,9 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .club-card .close:hover { background: var(--rough); }
 .explorer > .wrap > .fine { margin: 1rem 0 0; }
 .leaflet-container { font-family: var(--text); }
+.map-reset a { display: flex !important; align-items: center; gap: .4rem; width: auto !important; padding: 0 .6rem; font: 800 .68rem/30px var(--text); text-transform: uppercase; letter-spacing: .1em; color: var(--ink); white-space: nowrap; }
+.map-reset svg { width: 14px; height: 14px; flex: none; }
+.map-reset a:hover { background: var(--tussock); color: var(--ink); }
 .leaflet-tooltip { font: 600 .88rem var(--text); color: var(--ink); border: 1.5px solid var(--ink); border-radius: 0; box-shadow: none; }
 
 /* ---------- districts: one row each, like a leaderboard ---------- */
