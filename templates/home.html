@@ -123,7 +123,7 @@
       <h2>Fancy a match?</h2>
       <p>If you play at one of these clubs, I’d like a game at your place.</p>
       <p>{{match_rule}}</p>
-      <p>Fill in the card, then send me the message on Instagram or by email. Clubs and sponsors can <a href="{{instagram_dm}}" rel="noopener">message me on Instagram</a> or write to <a href="mailto:{{email}}">{{email}}</a>.</p>
+      <p>Fill in the card, then email me the message, or copy it and send it on Instagram. Clubs and sponsors can write to <a href="mailto:{{email}}">{{email}}</a> or <a href="{{instagram_dm}}" rel="noopener">message me on Instagram</a>.</p>
     </div>
     <form class="match-card" id="match-card" aria-label="Match request card">
       <p class="match-card-head"><span>Match card</span><span>Every Course for a Cause</span></p>
@@ -142,9 +142,9 @@
       </div>
       <p class="match-preview" id="m-preview">Hi Cody, I’d like a match for Every Course for a Cause.</p>
       <p class="actions">
-        <button class="btn btn-flag" type="submit" id="m-copy">Copy message</button>
+        <a class="btn btn-flag" id="m-mail" href="mailto:{{email}}?subject=A%20match%20for%20Every%20Course%20for%20a%20Cause">Email it to me</a>
+        <button class="btn" type="submit" id="m-copy">Copy message</button>
         <a class="btn" href="{{instagram_dm}}" target="_blank" rel="noopener">Open Instagram messages</a>
-        <a class="btn" id="m-mail" href="mailto:{{email}}?subject=A%20match%20for%20Every%20Course%20for%20a%20Cause">Email it to me</a>
       </p>
       <p class="fine" id="m-status" role="status">Nothing is sent from this page. The card writes the message, and the email button opens it in your own mail app.</p>
     </form>
