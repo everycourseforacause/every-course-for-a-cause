@@ -265,13 +265,24 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 
 /* ---------- match card ---------- */
 .match-grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
-.match-card { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; overflow: hidden; }
+.match-card { background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; }
 .match-card-head { display: flex; justify-content: space-between; gap: 1rem; margin: 0; max-width: none; padding: .6rem 1.2rem; background: var(--ink); color: var(--card); font-family: var(--display); font-variant-caps: all-small-caps; letter-spacing: .07em; font-weight: 600; }
 .field { display: grid; grid-template-columns: 13rem 1fr; border-bottom: 1px solid var(--rule); }
 .field label { display: flex; align-items: center; gap: .7rem; padding: .7rem 1.2rem; font-weight: 600; border-right: 1px solid var(--rule); }
 .field label b { font-family: var(--display); font-weight: 800; font-size: 1.5rem; line-height: 1; color: var(--flag); min-width: 1.1rem; }
 .field input { width: 100%; min-height: 3.4rem; border: 0; background: #fff; padding: .7rem 1.1rem; font: 400 1.05rem var(--text); color: var(--ink); }
 .field input:focus-visible { outline-offset: -3px; }
+/* the home club picker: a list of the 151 clubs that narrows as you type */
+.club-pick { position: relative; }
+.field .club-pick input.ok { background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3.2 3L13 4.5' fill='none' stroke='%23142339' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 1rem center / 1.05rem; padding-right: 2.8rem; }
+.club-pick-list { position: absolute; left: -1px; right: -1px; top: 100%; z-index: 20; list-style: none; margin: 0; padding: 0; max-height: 21rem; overflow-y: auto; background: #fff; border: 1.5px solid var(--ink); border-top: 3px solid var(--tussock); box-shadow: 0 14px 30px rgba(16, 35, 63, .25); }
+.club-pick-opt { display: grid; padding: .6rem 1rem; cursor: pointer; border-bottom: 1px solid var(--cream-rule, #e2d3a8); }
+.club-pick-opt:last-child { border-bottom: 0; }
+.club-pick-opt b { font-weight: 700; }
+.club-pick-opt span { font-size: .86rem; color: var(--ink-soft); }
+.club-pick-opt:hover, .club-pick-opt[aria-selected="true"] { background: var(--ink); color: #fff; }
+.club-pick-opt:hover span, .club-pick-opt[aria-selected="true"] span { color: #c9d2de; }
+.club-pick-none { padding: .8rem 1rem; font-size: .95rem; color: var(--ink-soft); }
 .field input::placeholder, .filters input::placeholder { color: #5b6a60; opacity: 1; }
 .match-preview { margin: 0; max-width: none; padding: 1.1rem 1.2rem; font-size: 1.05rem; background: var(--card); border-bottom: 1px solid var(--rule); min-height: 5.2rem; }
 .match-card .actions { margin: 0; padding: 1.1rem 1.2rem .4rem; }

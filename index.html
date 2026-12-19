@@ -25,7 +25,7 @@
 <link rel="preload" href="assets/fonts/besley.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/national-park.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/besley-italic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/css/site.css?v=c3d97789">
+<link rel="stylesheet" href="assets/css/site.css?v=bf44eb04">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
@@ -97,7 +97,7 @@
   </div>
 </section>
 <div class="kiwi-band" aria-hidden="true">
-  <div class="road road-kiwi"><img class="hopper" src="assets/img/kiwi-full.png?v=c3d97789" alt="" width="96" height="88"></div>
+  <div class="road road-kiwi"><img class="hopper" src="assets/img/kiwi-full.png?v=bf44eb04" alt="" width="96" height="88"></div>
 </div>
 
 <section id="map" class="explorer">
@@ -185,8 +185,10 @@
       <p class="match-card-head"><span>Match card</span><span>Every Course for a Cause</span></p>
       <div class="field">
         <label for="m-club"><b>1</b> Home club</label>
-        <input id="m-club" name="club" list="club-names" autocomplete="off" placeholder="Start typing your club">
-        <datalist id="club-names"></datalist>
+        <div class="club-pick">
+          <input id="m-club" name="club" autocomplete="off" placeholder="Start typing your club or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="m-club-list" spellcheck="false">
+          <ul id="m-club-list" class="club-pick-list" role="listbox" aria-label="South Island golf clubs" hidden></ul>
+        </div>
       </div>
       <div class="field">
         <label for="m-hcp"><b>2</b> Handicap</label>
@@ -253,6 +255,6 @@
     <p class="fine">© 2026 Every Course for a Cause. Club list from Golf New Zealand’s directory. Satellite imagery © Esri and its providers. Map data © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</p>
   </div>
 </footer>
-<script src="assets/js/clubs.js?v=c3d97789" defer></script><script src="assets/js/site.js?v=c3d97789" defer></script>
+<script src="assets/js/clubs.js?v=bf44eb04" defer></script><script src="assets/js/site.js?v=bf44eb04" defer></script>
 </body>
 </html>

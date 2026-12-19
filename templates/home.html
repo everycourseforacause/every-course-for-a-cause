@@ -129,8 +129,10 @@
       <p class="match-card-head"><span>Match card</span><span>Every Course for a Cause</span></p>
       <div class="field">
         <label for="m-club"><b>1</b> Home club</label>
-        <input id="m-club" name="club" list="club-names" autocomplete="off" placeholder="Start typing your club">
-        <datalist id="club-names"></datalist>
+        <div class="club-pick">
+          <input id="m-club" name="club" autocomplete="off" placeholder="Start typing your club or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="m-club-list" spellcheck="false">
+          <ul id="m-club-list" class="club-pick-list" role="listbox" aria-label="South Island golf clubs" hidden></ul>
+        </div>
       </div>
       <div class="field">
         <label for="m-hcp"><b>2</b> Handicap</label>

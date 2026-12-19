@@ -224,12 +224,114 @@
   var mWhen = $('#m-when');
   var mPreview = $('#m-preview');
   var mStatus = $('#m-status');
-  var names = $('#club-names');
-  clubs.forEach(function (c) {
-    var o = document.createElement('option');
-    o.value = c.n;
-    names.appendChild(o);
+  var pickList = $('#m-club-list');
+  var picked = null;     // the club chosen from the list, or null
+  var shown = [];        // the clubs in the open list
+  var active = -1;       // the highlighted row
+
+  // fold case and macrons, so "wanaka" finds Wānaka
+  function fold(s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+  clubs.forEach(function (c) { c._n = fold(c.n); c._t = fold(c.t || ''); c._d = fold(c.d || ''); });
+  function exact(v) { var f = fold(v); return clubs.filter(function (c) { return c._n === f; })[0] || null; }
+
+  function findClubs(v) {
+    var f = fold(v);
+    if (!f) return [];
+    var words = f.split(/\s+/);
+    var hits = clubs.filter(function (c) {
+      var hay = c._n + ' ' + c._t + ' ' + c._d;
+      return words.every(function (w) { return hay.indexOf(w) !== -1; });
+    });
+    function rank(c) {
+      if (c._n.indexOf(f) === 0) return 0;                    // name starts with it
+      if (c._t.indexOf(f) === 0) return 1;                    // town starts with it
+      if ((' ' + c._n).indexOf(' ' + words[0]) !== -1) return 2;
+      return 3;
+    }
+    return hits.sort(function (a, b) { return rank(a) - rank(b) || a.n.localeCompare(b.n); }).slice(0, 8);
+  }
+
+  function closePick() {
+    pickList.hidden = true;
+    mClub.setAttribute('aria-expanded', 'false');
+    mClub.removeAttribute('aria-activedescendant');
+    active = -1;
+  }
+  function highlight(i) {
+    active = i;
+    $$('li', pickList).forEach(function (li, j) { li.setAttribute('aria-selected', j === i ? 'true' : 'false'); });
+    if (i >= 0) {
+      mClub.setAttribute('aria-activedescendant', 'm-opt-' + i);
+      $('#m-opt-' + i).scrollIntoView({ block: 'nearest' });
+    }
+  }
+  function openPick() {
+    shown = findClubs(mClub.value);
+    pickList.textContent = '';
+    if (!mClub.value.trim() || (picked && picked.n === mClub.value)) { closePick(); return; }
+    if (!shown.length) {
+      var none = el('li', 'No South Island club matches that. Check the spelling, or if your club is missing, email me and I’ll add it.', 'club-pick-none');
+      none.setAttribute('role', 'presentation');
+      pickList.appendChild(none);
+    }
+    shown.forEach(function (c, i) {
+      var li = el('li', '', 'club-pick-opt');
+      li.id = 'm-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.appendChild(el('b', c.n));
+      li.appendChild(el('span', [c.t, c.d, c.h ? c.h + ' holes' : ''].filter(Boolean).join(' · ')));
+      li.addEventListener('mousedown', function (e) { e.preventDefault(); choose(c); });
+      pickList.appendChild(li);
+    });
+    pickList.hidden = false;
+    mClub.setAttribute('aria-expanded', 'true');
+    highlight(shown.length ? 0 : -1);
+  }
+  function choose(c) {
+    picked = c;
+    mClub.value = c.n;
+    mClub.classList.add('ok');
+    closePick();
+    mStatus.textContent = mStatusDefault;
+    refreshMatch();
+  }
+  mClub.addEventListener('input', function () {
+    picked = exact(mClub.value);
+    mClub.classList.toggle('ok', !!picked);
+    openPick();
   });
+  mClub.addEventListener('focus', function () { if (!picked) openPick(); });
+  mClub.addEventListener('blur', function () {
+    closePick();
+    var c = exact(mClub.value);
+    if (c) choose(c);
+  });
+  mClub.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      if (pickList.hidden) openPick();
+      if (!shown.length) return;
+      e.preventDefault();
+      var n = shown.length;
+      highlight(e.key === 'ArrowDown' ? (active + 1) % n : (active - 1 + n) % n);
+    } else if (e.key === 'Enter' && !pickList.hidden && active >= 0) {
+      e.preventDefault();
+      choose(shown[active]);
+    } else if (e.key === 'Escape' && !pickList.hidden) {
+      e.preventDefault();
+      closePick();
+    }
+  });
+
+  // the card only goes out once a club has been picked from the list
+  function needClub() {
+    if (picked) return false;
+    mStatus.textContent = mClub.value.trim()
+      ? 'Pick your club from the list as you type. If it isn’t there, email me and I’ll add it.'
+      : 'Add your home club first, so I know where the match is.';
+    mClub.focus();
+    return true;
+  }
+  var mStatusDefault = mStatus.textContent;
 
   function matchMessage() {
     var parts = ['Hi Cody, I’d like a match for Every Course for a Cause.'];
@@ -246,14 +348,11 @@
   }
   refreshMatch();
   [mClub, mHcp, mWhen].forEach(function (i) { i.addEventListener('input', refreshMatch); });
+  if (mMail) mMail.addEventListener('click', function (e) { if (needClub()) e.preventDefault(); });
 
   $('#match-card').addEventListener('submit', function (e) {
     e.preventDefault();
-    if (!mClub.value.trim()) {
-      mStatus.textContent = 'Add your home club first, so I know where the match is.';
-      mClub.focus();
-      return;
-    }
+    if (needClub()) return;
     var text = matchMessage();
     var done = function () { mStatus.textContent = 'Copied. Open Instagram messages and paste it in.'; };
     var failed = function () { mStatus.textContent = 'Couldn’t copy automatically. Select the message above and copy it.'; };
@@ -522,7 +621,7 @@
     var m = /^#(district|club|match)=([a-z0-9-]+)$/.exec(location.hash);
     if (!m) return false;
     if (m[1] === 'match') {
-      if (byId[m[2]]) { mClub.value = byId[m[2]].n; refreshMatch(); }
+      if (byId[m[2]]) choose(byId[m[2]]);
       jump('#match');
       return false;
     }
