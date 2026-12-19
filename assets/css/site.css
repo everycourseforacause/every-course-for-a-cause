@@ -335,7 +335,8 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .explorer > .wrap > .fine { color: #bcc6d4; }
 .explorer > .wrap > .fine a { color: #fff; }
 .explorer > .wrap > .fine a:hover { color: var(--tussock); }
-.explorer .club-card { border-color: var(--tussock); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.explorer .club-card { border-color: var(--tussock); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); color: var(--ink); }
+.explorer .club-card a:not(.btn) { color: var(--ink); }
 .leaflet-container { font-family: var(--text); }
 .map-reset a { display: flex !important; align-items: center; gap: .4rem; width: auto !important; padding: 0 .6rem; font: 800 .68rem/30px var(--text); text-transform: uppercase; letter-spacing: .1em; color: var(--ink); white-space: nowrap; }
 .map-reset svg { width: 14px; height: 14px; flex: none; }
