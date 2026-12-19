@@ -71,7 +71,11 @@ Its `fundraiser` block drives the giving panel near the top of the home page:
 
 - `page`: the Givealittle page link. Adds the Donate button.
 - `widget`: the `src` of Givealittle's embed (Share → Embed on the page). Shows their live total.
-- `raised`, `goal`, `as_of`: optional numbers for the site's own progress bar.
+- `raised`, `goal`, `donors`, `as_of`: the numbers for the site's own progress bars (under the hero
+  buttons, in the yellow band and in the cause section). You don't type these in:
+  `.github/workflows/givealittle.yml` runs `fetch_total.py` every 15 minutes, copies them from the
+  Givealittle page, and rebuilds the site when they change. Run it by hand from the repository's
+  Actions tab ("Givealittle total", Run workflow) if you want the site to catch up straight away.
 
 Run `python build.py` after changing it.
 

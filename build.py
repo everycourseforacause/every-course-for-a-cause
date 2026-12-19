@@ -34,14 +34,41 @@ MATCH_RULE = ('Beat me and I donate {amount} to {charity}. If I beat you, you ca
               .format(amount=CHAPTER["match"]["amount"], charity=CHARITY))
 
 
+def give_pct(f):
+    """How full the bar is: a sliver as soon as anything is given, so the first donations show."""
+    pct = 100 * f["raised"] / f["goal"]
+    return round(min(100, max(1.5, pct) if f["raised"] else 0), 1)
+
+
+def donors_text(f):
+    n = f.get("donors") or 0
+    return f'{n:,} donor{"" if n == 1 else "s"}'
+
+
+def hero_give():
+    """The live total under the hero buttons, copied from Givealittle every 15 minutes by fetch_total.py."""
+    f = CHAPTER["fundraiser"]
+    if f.get("raised") is None or not f.get("goal"):
+        return ""
+    pct = give_pct(f)
+    who = f'{donors_text(f)} · ' if f.get("donors") else ""
+    href = html.escape(f.get("page") or "#cause")
+    return (f'<a class="hero2-give" href="{href}" rel="noopener">'
+            f'<span class="give-nums"><span><b>${f["raised"]:,.0f}</b> donated</span>'
+            f'<span><b>${f["goal"]:,.0f}</b> goal</span></span>'
+            f'<span class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{round(pct)}" '
+            f'aria-label="Raised so far for {CHARITY}"><span style="width:{pct}%"></span></span>'
+            f'<span class="give-note">{who}live from Givealittle</span></a>')
+
+
 def fundraiser_html():
     """The giving panel: the live Givealittle widget if there is one, a total and bar if not, a holding note until then."""
     f = CHAPTER["fundraiser"]
     out = []
     if f.get("raised") is not None and f.get("goal"):
-        pct = max(0, min(100, round(100 * f["raised"] / f["goal"])))
-        asof = f' <span class="fine">as of {f["as_of"]}</span>' if f.get("as_of") else ""
-        out.append(f'<p class="raised"><b>${f["raised"]:,.0f}</b> raised of ${f["goal"]:,.0f}{asof}</p>'
+        pct = give_pct(f)
+        donors = f' <span class="fine">from {donors_text(f)}</span>' if f.get("donors") else ""
+        out.append(f'<p class="raised"><b>${f["raised"]:,.0f}</b> raised of ${f["goal"]:,.0f}{donors}</p>'
                    f'<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{pct}" '
                    f'aria-label="Fundraising progress"><span style="width:{pct}%"></span></div>')
     if f.get("widget"):
@@ -464,7 +491,7 @@ def main():
         instagram=INSTAGRAM, instagram_dm=INSTAGRAM_DM, youtube=YOUTUBE, betterman=BETTERMAN, email=EMAIL,
         ver=VER, charity=CHARITY, charity_about=CHAPTER["charity"]["about"], chapter=CHAPTER["chapter"],
         place=CHAPTER["place"], starts=CHAPTER["starts"], helpline=CHAPTER["helpline"],
-        match_rule=MATCH_RULE, fundraiser=fundraiser_html(),
+        match_rule=MATCH_RULE, fundraiser=fundraiser_html(), hero_give=hero_give(),
         # the hero's donate button: the Givealittle page once there is one, the cause section until then
         donate_url=html.escape(CHAPTER["fundraiser"].get("page") or "#cause"),
         site=SITE, districts_n=len(DISTRICTS), kiwi=kiwi_row(4.5),

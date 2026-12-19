@@ -612,6 +612,16 @@ dt .kiwis { margin: 0 0 0 .5rem; }
 .hero2-box .lead { font-size: 1.05rem; color: #c9d2de; max-width: 32em; margin: 0 auto 1.8rem; }
 .hero2-box .lead a { color: #fff; }
 .hero2 .actions { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin: 0; }
+/* the one Donate button, as wide as the tracker under it */
+.hero2 .actions .btn-amber { width: 100%; max-width: 27rem; text-align: center; font-size: .95rem; padding: 1.05rem 1.5rem; }
+/* the live Givealittle total under the hero buttons */
+.hero2-give { display: block; max-width: 27rem; margin: 1.7rem auto 0; padding-top: 1.3rem; border-top: 1px solid rgba(239, 242, 233, .22); color: #c9d2de; text-decoration: none; text-align: left; }
+.hero2-give:hover { color: #fff; }
+.give-nums { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; font-size: .9rem; margin-bottom: .5rem; }
+.give-nums b { font: 800 1.45rem/1 var(--display); color: #fff; margin-right: .25rem; font-variant-numeric: lining-nums tabular-nums; }
+.give-nums > span:first-child b { color: var(--tussock); }
+.hero2-give .meter { display: block; margin-bottom: .5rem; }
+.give-note { display: block; font-size: .8rem; letter-spacing: .04em; text-align: center; }
 .btn-amber, .btn-ghost { border-radius: 0; text-transform: uppercase; letter-spacing: .14em; font-size: .82rem; font-weight: 800; padding: .95rem 1.5rem; }
 .btn-amber { background: var(--tussock); border-color: var(--tussock); color: var(--ink); }
 .btn-amber:hover { background: #fff; border-color: #fff; color: var(--ink); }
