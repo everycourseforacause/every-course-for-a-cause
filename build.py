@@ -505,7 +505,11 @@ def main():
         for c in clubs_az
     ]
     write(ROOT / "assets" / "js" / "clubs.js",
-          "window.CLUBS=" + json.dumps(slim, ensure_ascii=False, separators=(",", ":")) + ";\n")
+          "window.CLUBS=" + json.dumps(slim, ensure_ascii=False, separators=(",", ":")) + ";\n"
+          # when Cody is in each district, for the match card's dates
+          + "window.ROUTE=" + json.dumps([dict(d=leg["district"], f=leg["from"], t=leg["to"])
+                                          for leg in CHAPTER.get("route", []) if leg.get("district")],
+                                         ensure_ascii=False, separators=(",", ":")) + ";\n")
 
     # ---------- home page ----------
     # Before the first round there is nothing to count, so the card shows what's ahead

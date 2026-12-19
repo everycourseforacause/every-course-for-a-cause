@@ -130,7 +130,7 @@
     var touch = L.Browser.mobile;
     box.textContent = '';
     // On a phone a one-finger drag should scroll the page, not the map, until the map is tapped.
-    var map = L.map(box, { scrollWheelZoom: false, dragging: !touch, zoomSnap: 0.25, minZoom: 5, maxZoom: 18 });
+    var map = L.map(box, { scrollWheelZoom: false, dragging: !touch, zoomSnap: 0.25, minZoom: 5, maxZoom: 19 });
     var esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
     var imagery = L.layerGroup([
       L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -197,7 +197,7 @@
         pins.push({ c: c, pin: pin });
         if (c.d === district) frame.push(c.ll);
       });
-      if (mine) { m.setView(mine.getLatLng(), 16); mine.bringToFront(); }
+      if (mine) { m.setView(mine.getLatLng(), 19); mine.bringToFront(); }
       else m.fitBounds(L.latLngBounds(frame).pad(0.06));
     }, function () {
       mini.textContent = '';
@@ -220,6 +220,8 @@
 
   /* ---------- match card ---------- */
   var mClub = $('#m-club');
+  var mName = $('#m-name');
+  var mReach = $('#m-reach');
   var mHcp = $('#m-hcp');
   var mWhen = $('#m-when');
   var mPreview = $('#m-preview');
@@ -287,17 +289,71 @@
     mClub.setAttribute('aria-expanded', 'true');
     highlight(shown.length ? 0 : -1);
   }
+  /* ---------- the weeks Cody is in the picked club's district ---------- */
+  var mWindow = $('#m-window');
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function day(s) { return new Date(s + 'T00:00:00Z'); }
+  function dm(d) { return d.getUTCDate() + ' ' + MON[d.getUTCMonth()]; }
+  function span(a, b) {     // "22 – 28 Feb 2027", "27 Dec 2026 – 2 Jan 2027"
+    var y = ' ' + b.getUTCFullYear();
+    if (a.getUTCFullYear() !== b.getUTCFullYear()) return dm(a) + ' ' + a.getUTCFullYear() + ' – ' + dm(b) + y;
+    if (a.getUTCMonth() === b.getUTCMonth()) return a.getUTCDate() + ' – ' + dm(b) + y;
+    return dm(a) + ' – ' + dm(b) + y;
+  }
+  function legsFor(c) { return (window.ROUTE || []).filter(function (l) { return l.d === c.d; }); }
+  function setWeeks(c) {
+    mWhen.textContent = '';
+    if (!c) {
+      mWhen.appendChild(new Option('Pick your club first', ''));
+      mWhen.disabled = true;
+      mWindow.hidden = true;
+      return;
+    }
+    var legs = legsFor(c);
+    var today = new Date(); today = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    var spans = legs.map(function (l) { return span(day(l.f), day(l.t)); });
+    var inArea = spans.length > 1 ? spans.slice(0, -1).join(', ') + ' and ' + spans[spans.length - 1] : spans[0];
+    mWindow.hidden = false;
+    if (!legs.length) {
+      mWindow.textContent = 'The dates for ' + c.d + ' aren’t set yet. Tell me when suits you and I’ll fit it in.';
+      mWhen.appendChild(new Option('Any time', 'any time'));
+      mWhen.disabled = false;
+      return;
+    }
+    mWindow.textContent = 'I’m in ' + c.d + (legs.length > 1 ? ' ' + legs.length + ' times: ' : ' ') + inArea +
+      '. Pick a week ' + (legs.length > 1 ? 'in one of those visits' : 'in that window') + '. The dates may move a little with the weather.';
+    mWhen.appendChild(new Option('Any time I’m in ' + c.d, 'any time I’m in ' + c.d + ' (' + inArea + ')'));
+    legs.forEach(function (l, n) {
+      var group = legs.length > 1 ? document.createElement('optgroup') : mWhen;
+      if (legs.length > 1) { group.label = (['First', 'Second', 'Third', 'Fourth'][n] || 'Next') + ' visit: ' + spans[n]; mWhen.appendChild(group); }
+      var end = day(l.t);
+      for (var a = day(l.f); a <= end; a = new Date(a.getTime() + 7 * 864e5)) {
+        var b = new Date(Math.min(a.getTime() + 6 * 864e5, end.getTime()));
+        // a stub of two days or less at the end of a visit joins the week before it
+        if ((end - b) / 864e5 <= 2) { b = end; a.next = true; }
+        if (b.getTime() < today) continue;                 // weeks already gone
+        var label = span(a, b);
+        group.appendChild(new Option(label, 'the week of ' + label));
+        if (a.next) break;
+      }
+    });
+    mWhen.disabled = false;
+  }
+
   function choose(c) {
     picked = c;
     mClub.value = c.n;
     mClub.classList.add('ok');
+    setWeeks(c);
     closePick();
     mStatus.textContent = mStatusDefault;
     refreshMatch();
   }
   mClub.addEventListener('input', function () {
+    var was = picked;
     picked = exact(mClub.value);
     mClub.classList.toggle('ok', !!picked);
+    if (picked !== was) setWeeks(picked);
     openPick();
   });
   mClub.addEventListener('focus', function () { if (!picked) openPick(); });
@@ -324,6 +380,11 @@
 
   // the card only goes out once a club has been picked from the list
   function needClub() {
+    if (!mName.value.trim()) {
+      mStatus.textContent = 'Add your name first, so I know who the match is with.';
+      mName.focus();
+      return true;
+    }
     if (picked) return false;
     mStatus.textContent = mClub.value.trim()
       ? 'Pick your club from the list as you type. If it isn’t there, email me and I’ll add it.'
@@ -334,20 +395,28 @@
   var mStatusDefault = mStatus.textContent;
 
   function matchMessage() {
-    var parts = ['Hi Cody, I’d like a match for Every Course for a Cause.'];
+    var name = mName.value.trim();
+    var parts = [name ? 'Hi Cody, I’m ' + name + ' and I’d like a match for Every Course for a Cause.' : 'Hi Cody, I’d like a match for Every Course for a Cause.'];
     if (mClub.value.trim()) parts.push('Home club: ' + mClub.value.trim() + '.');
     if (mHcp.value.trim()) parts.push('Handicap: ' + mHcp.value.trim() + '.');
     if (mWhen.value.trim()) parts.push('I’m free: ' + mWhen.value.trim() + '.');
+    if (mReach.value.trim()) parts.push('You can reach me on ' + mReach.value.trim() + '.');
+    if (name) parts.push('Thanks, ' + name);
     return parts.join(' ');
+  }
+  function matchSubject() {
+    var name = mName.value.trim();
+    return 'A match for Every Course for a Cause' + (name ? ' from ' + name : '');
   }
   var mMail = $('#m-mail');
   var mailTo = mMail ? mMail.href.split('?')[0] : '';
   function refreshMatch() {
     mPreview.textContent = matchMessage();
-    if (mMail) mMail.href = mailTo + '?subject=' + encodeURIComponent('A match for Every Course for a Cause') + '&body=' + encodeURIComponent(matchMessage());
+    if (mMail) mMail.href = mailTo + '?subject=' + encodeURIComponent(matchSubject()) + '&body=' + encodeURIComponent(matchMessage());
   }
   refreshMatch();
-  [mClub, mHcp, mWhen].forEach(function (i) { i.addEventListener('input', refreshMatch); });
+  [mName, mClub, mHcp, mWhen, mReach].forEach(function (i) { i.addEventListener('input', refreshMatch); });
+  mWhen.addEventListener('change', refreshMatch);
   if (mMail) mMail.addEventListener('click', function (e) { if (needClub()) e.preventDefault(); });
 
   $('#match-card').addEventListener('submit', function (e) {
@@ -522,8 +591,8 @@
     if (dots[selected]) dots[selected].classList.add('on');
     if (markers[selected]) {
       markers[selected].setStyle(markerStyle(c, true)).bringToFront();
-      // zoom in far enough to see the course and the country around it (zoom in further from there if you like)
-      map.flyTo(c.ll, Math.max(map.getZoom(), 15), { animate: true, duration: 1.2 });
+      // land at the zoom Google Maps opens a golf course at, so the whole course fills the map
+      map.flyTo(c.ll, 19, { animate: true, duration: 1.2 });
     }
     showCard(c);
   }

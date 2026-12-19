@@ -123,24 +123,34 @@
       <h2>Fancy a match?</h2>
       <p>If you play at one of these clubs, I’d like a game at your place.</p>
       <p>{{match_rule}}</p>
+      <p>Pick your club and the card shows when I’ll be in your area, so you can choose a week that works for us both.</p>
       <p>Fill in the card, then email me the message, or copy it and send it on Instagram. Clubs and sponsors can write to <a href="mailto:{{email}}">{{email}}</a> or <a href="{{instagram_dm}}" rel="noopener">message me on Instagram</a>.</p>
     </div>
     <form class="match-card" id="match-card" aria-label="Match request card">
       <p class="match-card-head"><span>Match card</span><span>Every Course for a Cause</span></p>
       <div class="field">
-        <label for="m-club"><b>1</b> Home club</label>
+        <label for="m-name"><b>1</b> Your name</label>
+        <input id="m-name" name="name" autocomplete="name" placeholder="First and last name">
+      </div>
+      <div class="field">
+        <label for="m-club"><b>2</b> Home club</label>
         <div class="club-pick">
           <input id="m-club" name="club" autocomplete="off" placeholder="Start typing your club or town" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="m-club-list" spellcheck="false">
           <ul id="m-club-list" class="club-pick-list" role="listbox" aria-label="South Island golf clubs" hidden></ul>
         </div>
       </div>
       <div class="field">
-        <label for="m-hcp"><b>2</b> Handicap</label>
+        <label for="m-hcp"><b>3</b> Handicap</label>
         <input id="m-hcp" name="handicap" inputmode="decimal" autocomplete="off" placeholder="e.g. 14">
       </div>
       <div class="field">
-        <label for="m-when"><b>3</b> When you’re free</label>
-        <input id="m-when" name="when" autocomplete="off" placeholder="e.g. weekends in March 2027">
+        <label for="m-when"><b>4</b> When you’re free</label>
+        <select id="m-when" name="when" disabled><option value="">Pick your club first</option></select>
+      </div>
+      <p class="match-window" id="m-window" hidden></p>
+      <div class="field">
+        <label for="m-reach"><b>5</b> Phone or email</label>
+        <input id="m-reach" name="reach" autocomplete="tel" placeholder="So I can get back to you">
       </div>
       <p class="match-preview" id="m-preview">Hi Cody, I’d like a match for Every Course for a Cause.</p>
       <p class="actions">
