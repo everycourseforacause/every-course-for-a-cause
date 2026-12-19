@@ -315,6 +315,16 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .club-card .close { position: absolute; top: .4rem; right: .4rem; width: 2.5rem; height: 2.5rem; border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--ink); border-radius: 0; }
 .club-card .close:hover { background: var(--rough); }
 .explorer > .wrap > .fine { margin: 1rem 0 0; }
+/* the map sits on club navy, straight after the gold kiwi band, so the top of the page carries on into it */
+.explorer { background: var(--board); color: var(--card); }
+.explorer .label { color: var(--tussock); }
+.explorer .section-head p:not(.label) { color: #c9d2de; }
+.explorer .panel, .explorer .leaflet-box { border-color: var(--tussock); }
+.explorer .panel { color: var(--ink); }
+.explorer > .wrap > .fine { color: #bcc6d4; }
+.explorer > .wrap > .fine a { color: #fff; }
+.explorer > .wrap > .fine a:hover { color: var(--tussock); }
+.explorer .club-card { border-color: var(--tussock); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
 .leaflet-container { font-family: var(--text); }
 .map-reset a { display: flex !important; align-items: center; gap: .4rem; width: auto !important; padding: 0 .6rem; font: 800 .68rem/30px var(--text); text-transform: uppercase; letter-spacing: .1em; color: var(--ink); white-space: nowrap; }
 .map-reset svg { width: 14px; height: 14px; flex: none; }
@@ -389,9 +399,14 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 }
 
 /* ---------- about ---------- */
-.about { background: var(--paper); border-block: 1.5px solid var(--ink); }
+/* a warm cream between the navy map and the light sections below, edged in gold */
+.about { background: #f7f0dc; border-block: 6px solid var(--tussock); }
+.about > .wrap > .label { color: var(--ink); }
+.about > .wrap > .label::after { content: ""; display: block; width: 3.2rem; height: 5px; margin-top: .55em; background: var(--tussock); }
+.about .ledger, .about .ledger > div { border-color: #e2d3a8; }
 .statement { font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 3.6vw, 2.9rem); line-height: 1.16; letter-spacing: -.012em; max-width: 26em; margin-bottom: .5em; text-wrap: balance; }
 .statement em { font-weight: 500; color: var(--fairway); }
+.about .statement em { color: #2c4a72; }
 .signoff { font-family: var(--display); font-style: italic; font-weight: 500; font-size: 1.7rem; color: var(--flag-deep); margin-bottom: 0; }
 .signoff::before { content: ""; display: inline-block; width: 2.2rem; height: 2px; background: currentColor; vertical-align: .3em; margin-right: .6rem; }
 .kiwi { width: 2.1rem; height: auto; vertical-align: -.25em; margin-left: .3rem; color: var(--fairway); }
