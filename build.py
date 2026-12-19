@@ -177,7 +177,8 @@ FAQ = [
      "holes and {nine} have nine. {odd} That directory is the list I’m playing from, so if your club "
      "is missing, tell me and I’ll add it."),
     ("When does the trip start?",
-     "January 2027. The aim is to have every South Island club played by the end of June 2027."),
+     "27 December 2026, flying into Christchurch. The aim is to have every South Island club played by the end "
+     "of June 2027. The rough route, district by district, is further up this page."),
     ("How do the matches work?",
      "A round against a local golfer at their home club. " + MATCH_RULE),
     ("Can I donate as well?",
@@ -497,7 +498,7 @@ def main():
                  '<span class="tally-note">golf clubs played so far</span>')
     else:
         tally = (f'<span class="tally ahead"><b>{total}</b> <span>to play</span></span>'
-                 '<span class="tally-note">First tee: January 2027</span>')
+                 '<span class="tally-note">First tee: 27 December 2026</span>')
 
     club_items = []
     for c in clubs_az:
@@ -527,6 +528,47 @@ def main():
                f'<span class="d-num"><b>{sum(1 for c in mine if c["holes"] == 18)}</b> with 18 holes</span>') +
             f'<span class="more">See the courses</span></a></li>'
         )
+
+    # the rough route: one row per leg of the trip, from data/chapter.json
+    def day_month(iso, year=False):
+        d = datetime.date.fromisoformat(iso)
+        return f"{d.day} {d:%b}" + (f" {d.year}" if year else "")
+
+    route = CHAPTER.get("route") or []
+    planned = {}
+    for leg in route:
+        if not leg.get("break"):
+            planned[leg["district"]] = planned.get(leg["district"], 0) + leg.get("courses", 0)
+    for d in DISTRICTS:
+        if planned.get(d["name"], 0) != per[d["name"]][0]:
+            print(f'note: the route plans {planned.get(d["name"], 0)} courses in {d["name"]}, '
+                  f'which has {per[d["name"]][0]} clubs')
+    route_rows = []
+    for i, leg in enumerate(route):
+        when = (f'<span class="r-when"><time datetime="{leg["from"]}">{day_month(leg["from"])}</time>'
+                f' – <time datetime="{leg["to"]}">{day_month(leg["to"])}</time></span>')
+        span = f'data-from="{leg["from"]}" data-to="{leg["to"]}"'
+        if leg.get("break"):
+            route_rows.append(f'<li class="r-break" {span}><div class="r-row">{when}'
+                              f'<span class="r-name">Home break</span>'
+                              f'<span class="r-note">{esc(leg.get("note", ""))}</span></div></li>')
+            continue
+        d = next(x for x in DISTRICTS if x["name"] == leg["district"])
+        mine = [c for c in clubs if c["district"] == d["name"]]
+        thumb = island_svg(clubs, cls="island thumb", show=mine, px=64, dot=2.2, titles=False,
+                           label=f'Where the {d["name"]} golf clubs are on the South Island')
+        weeks = (datetime.date.fromisoformat(leg["to"]) - datetime.date.fromisoformat(leg["from"])).days + 1
+        weeks = max(1, round(weeks / 7))
+        route_rows.append(
+            f'<li {span}><a class="r-row" href="{d["slug"]}/">{when}{thumb}'
+            f'<span class="r-name">{d["name"]}<span class="r-now">Here now</span></span>'
+            f'<span class="r-note">{esc(leg.get("note", ""))}</span>'
+            f'<span class="d-num"><b>{leg.get("courses", 0)}</b> courses</span>'
+            f'<span class="d-num"><b>{weeks}</b> week{"s" if weeks > 1 else ""}</span>'
+            f'</a></li>'
+        )
+    route_span = (f'{day_month(route[0]["from"], True)} to {day_month(route[-1]["to"], True)}'
+                  if route else "")
 
     # the clubs that are neither nine holes nor 18, for the FAQ
     sizes = {}
@@ -569,7 +611,7 @@ def main():
         card_rows=len(heads), card_title="The card so far" if started else "The card",
         club_items="".join(club_items),
         district_options="".join(f'<option value="{d["slug"]}">{d["name"]} ({per[d["name"]][0]})</option>' for d in DISTRICTS),
-        district_rows="".join(district_rows),
+        district_rows="".join(district_rows), route_rows="".join(route_rows), route_span=route_span,
         faq=faq_html,
         north=f'<a href="{north["url"]}">{esc(short(north))}</a>', north_town=esc(north["town"].split(", ")[-1]),
         south=f'<a href="{south["url"]}">{esc(short(south))}</a>', south_town=esc(south["town"]),

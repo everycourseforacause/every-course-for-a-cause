@@ -50,9 +50,9 @@
   --card: #eff2e9;        /* scorecard stock */
   --paper: #f9faf6;
   --rough: #dde6d4;
-  --rule: #c4cebd;
-  --ink: #14231b;
-  --ink-soft: #46574c;
+  --rule: #c6cdc8;
+  --ink: #142339;         /* a navy ink, so the light sections read as the same site as the navy ones */
+  --ink-soft: #4a586a;
   --fairway: #1d5b3a;
   --board: #10233f;       /* club navy, the same as the caps */
   --flag: #d63d1e;
@@ -107,6 +107,9 @@ h3 { font-size: 1.05rem; line-height: 1.3; }
 .split { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2rem, 6vw, 5.5rem); align-items: start; }
 section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .section-head { margin-bottom: 2.2rem; }
+/* a short gold rule under the headings of the light sections, the gold of the hero band carried down the page */
+.section-head h2::after { content: ""; display: block; width: 3.2rem; height: 5px; margin-top: .55em; background: var(--tussock); }
+.board .section-head h2::after { display: none; }
 
 .skip { position: absolute; left: -999px; top: 0; background: var(--ink); color: var(--card); padding: .7rem 1rem; z-index: 50; }
 .skip:focus { left: .5rem; top: .5rem; }
@@ -194,8 +197,16 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 
 /* ---------- the campervan ---------- */
 .road { max-width: 66rem; margin: 0 auto; padding: 0 1.2rem; color: var(--ink); overflow: hidden; }
-.road::after { content: ""; display: block; border-bottom: 2px dashed rgba(20, 35, 27, .5); margin-bottom: 1.1rem; }
+.road::after { content: ""; display: block; border-bottom: 2px dashed rgba(20, 35, 57, .5); margin-bottom: 1.1rem; }
 .van { display: block; width: 5.4rem; height: auto; margin: 0 0 -4px 68%; }
+/* the kiwi band: a gold strip between the navy cause and the light map, the kiwi hopping right to left */
+.kiwi-band { background: var(--tussock); color: var(--ink); }
+.road-kiwi { padding-top: 1.6rem; }
+.road-kiwi::after { margin-bottom: 1.3rem; }
+.hopper { display: block; width: 4.6rem; height: auto; margin: 0 0 -3px 22%; transform-origin: 50% 100%;
+  /* a thin navy outline, so the gold beak and legs still show against the gold band */
+  filter: drop-shadow(1.2px 0 0 var(--ink)) drop-shadow(-1.2px 0 0 var(--ink)) drop-shadow(0 1.2px 0 var(--ink)) drop-shadow(0 -1.2px 0 var(--ink)); }
+.road-kiwi.rolling .hopper { margin-left: auto; will-change: transform; }
 .road-sign { font-family: var(--display); font-variant-caps: all-small-caps; font-weight: 600; letter-spacing: .075em; font-size: 1.02rem; line-height: 1.1; color: var(--fairway); text-align: right; padding-bottom: .55rem; }
 
 /* ---------- the scorecard strip ---------- */
@@ -295,7 +306,7 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .leaflet-box { height: min(44rem, 86vh); border: 1.5px solid var(--ink); border-radius: 0; background: #cfdcd6; overflow: hidden; z-index: 0; }
 .map-wait { padding: 2rem; color: var(--ink-soft); }
 .map-hint { position: absolute; top: .7rem; left: 50%; transform: translateX(-50%); z-index: 4; margin: 0; padding: .4rem .8rem; background: var(--ink); color: var(--card); border-radius: 0; font-size: .88rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
-.club-card { position: absolute; left: 1rem; bottom: 1rem; z-index: 5; width: min(23rem, calc(100% - 2rem)); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; padding: 1.1rem 1.2rem 1.2rem; box-shadow: 0 10px 30px rgba(15, 42, 29, .22); }
+.club-card { position: absolute; left: 1rem; bottom: 1rem; z-index: 5; width: min(23rem, calc(100% - 2rem)); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; padding: 1.1rem 1.2rem 1.2rem; box-shadow: 0 10px 30px rgba(16, 35, 63, .22); }
 .club-card h3 { font-size: 1.05rem; margin: 0 2rem .3rem 0; }
 .club-card p { margin: 0 0 .5rem; font-size: .97rem; }
 .club-card .status { display: flex; align-items: center; gap: .45rem; font-weight: 600; }
@@ -323,6 +334,57 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .district-rows .more { justify-self: end; font-weight: 600; font-size: .96rem; text-decoration: underline; text-decoration-color: var(--flag); text-decoration-thickness: 2px; text-underline-offset: .25em; white-space: nowrap; }
 .district-rows a:hover .more { text-decoration-thickness: 3px; }
 
+/* ---------- the route: one row per leg, down a timeline rail ---------- */
+.districts .lead { max-width: 62ch; margin: .6rem 0 0; color: var(--ink-soft); }
+.route-rows { list-style: none; margin: 0; padding: 0; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; overflow: hidden; }
+.route-rows li { position: relative; }
+.route-rows li + li { border-top: 1px solid var(--rule); }
+.route-rows li::before { content: ""; position: absolute; left: 1.45rem; top: 0; bottom: 0; border-left: 2px solid var(--fairway); }
+.route-rows li:first-child::before { top: 50%; }
+.route-rows li:last-child::before { bottom: 50%; }
+.route-rows li::after { content: ""; position: absolute; left: calc(1.45rem - 6px); top: 50%; width: 14px; height: 14px; margin-top: -7px; background: var(--paper); border: 2px solid var(--fairway); border-radius: 50%; }
+.route-rows .r-row { display: grid; grid-template-columns: 7.4rem 3.4rem 9.5rem minmax(0, 1fr) 6.6rem 6rem; align-items: center; column-gap: 1.2rem; padding: .75rem 1.3rem .75rem 3rem; text-decoration: none; color: inherit; }
+.route-rows a.r-row:hover { background: #fff; color: var(--ink); }
+.r-when { font-weight: 700; font-size: .95rem; white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.r-name { font-weight: 800; font-size: 1.1rem; text-transform: uppercase; letter-spacing: .07em; line-height: 1.2; }
+.r-note { color: var(--ink-soft); font-size: .96rem; line-height: 1.4; }
+.r-now { display: none; margin-left: .5rem; padding: .15rem .4rem; background: var(--flag); color: #fff; font-size: .62rem; letter-spacing: .12em; vertical-align: middle; }
+.route-rows li.now::after { background: var(--flag); border-color: var(--flag); }
+.route-rows li.now .r-now { display: inline-block; }
+.route-rows li.now { background: #fff; }
+.route-rows li.done::after { background: var(--fairway); }
+.route-rows li.done .r-when { color: var(--ink-soft); }
+.route-rows .r-break { background: var(--rough); }
+.route-rows .r-break::after { border-style: dashed; }
+.route-rows .r-break .r-row { grid-template-columns: 7.4rem 3.4rem 9.5rem minmax(0, 1fr); }
+.route-rows .r-break .r-name { grid-column: 3; font-size: .95rem; color: var(--ink-soft); }
+.route-rows .r-break .r-when { color: var(--ink-soft); font-weight: 600; }
+@media (max-width: 1080px) and (min-width: 701px) {
+  .route-rows .r-row { grid-template-columns: 7rem 3.4rem minmax(0, 1fr) 6.2rem; column-gap: 1rem; row-gap: .15rem; }
+  .route-rows .r-when { grid-column: 1; grid-row: 1 / span 2; }
+  .route-rows .thumb { grid-column: 2; grid-row: 1 / span 2; }
+  .route-rows .r-name { grid-column: 3; grid-row: 1; }
+  .route-rows .d-num { grid-column: 4; grid-row: 1; }
+  .route-rows .r-note { grid-column: 3 / -1; grid-row: 2; font-size: .92rem; }
+  .route-rows .d-num + .d-num { display: none; }
+  .route-rows .r-break .r-row { grid-template-columns: 7rem 3.4rem minmax(0, 1fr); }
+  .route-rows .r-break .r-note { grid-column: 3; }
+}
+@media (max-width: 700px) {
+  .route-rows li::before, .route-rows li::after { left: 1.05rem; }
+  .route-rows li::after { left: calc(1.05rem - 6px); }
+  .route-rows .r-row { grid-template-columns: 3.4rem minmax(0, 1fr) auto; column-gap: .9rem; row-gap: .15rem; padding: .9rem 1rem .9rem 2.3rem; }
+  .route-rows .r-when { grid-column: 2 / -1; grid-row: 1; }
+  .route-rows .thumb { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+  .route-rows .r-name { grid-column: 2 / -1; grid-row: 2; }
+  .route-rows .r-note { grid-column: 2 / -1; grid-row: 3; font-size: .92rem; }
+  .route-rows .d-num { grid-row: 4; grid-column: 2; }
+  .route-rows .d-num + .d-num { grid-column: 3; }
+  .route-rows .d-num b { font-size: 1.2rem; }
+  .route-rows .r-break .r-row { grid-template-columns: minmax(0, 1fr); }
+  .route-rows .r-break .r-when, .route-rows .r-break .r-name, .route-rows .r-break .r-note { grid-column: 1; grid-row: auto; }
+}
+
 /* ---------- about ---------- */
 .about { background: var(--paper); border-block: 1.5px solid var(--ink); }
 .statement { font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 3.6vw, 2.9rem); line-height: 1.16; letter-spacing: -.012em; max-width: 26em; margin-bottom: .5em; text-wrap: balance; }
@@ -342,7 +404,7 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .questions h2 { margin-bottom: 1.6rem; }
 
 /* ---------- footer ---------- */
-.footer { background: var(--board); color: var(--card); padding-block: 3rem 2rem; font-size: .98rem; }
+.footer { background: var(--board); color: var(--card); padding-block: 3rem 2rem; font-size: .98rem; border-top: 6px solid var(--tussock); }
 .footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2rem; }
 .footer-name { font-weight: 800; font-size: 1.05rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: .6rem; }
 .footer-name i { font-style: normal; color: var(--tussock); }
@@ -487,6 +549,7 @@ dt .kiwis { margin: 0 0 0 .5rem; }
   .near-list a { padding: .3rem 0 0; }
   .road-sign { font-size: .92rem; letter-spacing: .05em; }
   .van { width: 4.2rem; }
+  .hopper { width: 3.6rem; }
   .also { grid-template-columns: 1fr; }
   .field { grid-template-columns: 1fr; }
   .field label { border-right: 0; padding-bottom: .2rem; }

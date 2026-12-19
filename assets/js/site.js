@@ -40,26 +40,41 @@
 
   // the campervan drives along its road as the page scrolls: at the left when the road comes
   // into view, at the right by the time it slides under the masthead
-  var road = $('.road');
-  var van = road && $('.van', road);
-  if (van && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    road.classList.add('rolling');
+  // The kiwi on the band above the map does the same the other way, right to left, hopping as it goes.
+  var riders = [];
+  document.querySelectorAll('.road').forEach(function (road) {
+    var r = $('.van, .hopper', road);
+    if (r) riders.push({ road: road, el: r, hop: r.classList.contains('hopper') });
+  });
+  if (riders.length && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    riders.forEach(function (x) { x.road.classList.add('rolling'); });
     var queued = false;
-    var driveVan = function () {
+    var drive = function () {
       queued = false;
-      var top = road.getBoundingClientRect().top + window.scrollY;
       var head = $('.masthead');
-      var from = Math.max(0, top + road.offsetHeight - window.innerHeight);
-      var to = top - (head ? head.offsetHeight : 0);
-      var p = to > from ? Math.min(1, Math.max(0, (window.scrollY - from) / (to - from))) : 0;
-      var cs = getComputedStyle(road);
-      var room = road.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - van.getBoundingClientRect().width;
-      van.style.transform = 'translateX(' + (p * room).toFixed(1) + 'px)';
+      riders.forEach(function (x) {
+        var road = x.road;
+        var top = road.getBoundingClientRect().top + window.scrollY;
+        var from = Math.max(0, top + road.offsetHeight - window.innerHeight);
+        var to = top - (head ? head.offsetHeight : 0);
+        var p = to > from ? Math.min(1, Math.max(0, (window.scrollY - from) / (to - from))) : 0;
+        var cs = getComputedStyle(road);
+        var room = road.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - x.el.getBoundingClientRect().width;
+        if (x.hop) {
+          // seven hops across the band: up and down with the scroll, leaning into each jump
+          var phase = p * 7 * Math.PI;
+          var up = Math.abs(Math.sin(phase)) * 18;
+          var lean = Math.cos(phase) * (Math.sin(phase) < 0 ? -8 : 8);
+          x.el.style.transform = 'translate(' + (-(p * room)).toFixed(1) + 'px,' + (-up).toFixed(1) + 'px) rotate(' + lean.toFixed(1) + 'deg)';
+        } else {
+          x.el.style.transform = 'translateX(' + (p * room).toFixed(1) + 'px)';
+        }
+      });
     };
-    var askDrive = function () { if (!queued) { queued = true; requestAnimationFrame(driveVan); } };
+    var askDrive = function () { if (!queued) { queued = true; requestAnimationFrame(drive); } };
     window.addEventListener('scroll', askDrive, { passive: true });
     window.addEventListener('resize', askDrive);
-    driveVan();
+    drive();
   }
 
   // the skip link moves focus as well as the view (and still works on the 404 page, which sets a base URL)
@@ -91,7 +106,7 @@
     return {
       radius: on ? 10 : (small ? 4.5 : 6),
       weight: on ? 4 : (small ? 1.5 : 2),
-      color: on ? '#10233f' : (c.p ? (aerial ? '#fff' : '#1d5b3a') : '#14231b'),
+      color: on ? '#10233f' : (c.p ? (aerial ? '#fff' : '#1d5b3a') : '#142339'),
       fillColor: on ? '#fff' : (c.p ? '#1d5b3a' : '#f9faf6'),
       opacity: 1,
       fillOpacity: 1
@@ -515,4 +530,17 @@
     }, { rootMargin: '600px' });
     io.observe(box);
   }
+})();
+
+// The route on the home page: mark legs already done and the one under way today. Done here rather than
+// in build.py, because the pages are only rebuilt when the data changes.
+(function () {
+  var legs = document.querySelectorAll('.route-rows li[data-from]');
+  if (!legs.length) return;
+  var d = new Date();
+  var today = d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+  Array.prototype.forEach.call(legs, function (li) {
+    if (li.getAttribute('data-to') < today) li.classList.add('done');
+    else if (li.getAttribute('data-from') <= today && !li.classList.contains('r-break')) li.classList.add('now');
+  });
 })();

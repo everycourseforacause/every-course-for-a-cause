@@ -1,8 +1,26 @@
 {
   "chapter": "Chapter one",
   "place": "New Zealand’s South Island",
-  "starts": "January 2027",
+  "starts": "December 2026",
   "ends": "June 2027",
+  "route": [
+    {"district": "Canterbury", "from": "2026-12-27", "to": "2027-01-09", "courses": 10,
+     "note": "Fly into Christchurch on 27 December. The city clubs over Christmas and New Year."},
+    {"break": true, "from": "2027-01-10", "to": "2027-01-19",
+     "note": "Flying out on 9 January, back on 20 January."},
+    {"district": "Canterbury", "from": "2027-01-20", "to": "2027-01-27", "courses": 6,
+     "note": "Back into Christchurch for about a week, then south."},
+    {"district": "Southland", "from": "2027-01-28", "to": "2027-02-17", "courses": 24,
+     "note": "Every Southland club, from Bluff and Invercargill out to Te Anau and Gore."},
+    {"district": "Otago", "from": "2027-02-18", "to": "2027-04-13", "courses": 47,
+     "note": "Cromwell first for practice rounds and New Zealand Open final qualifying on 22 February, then the rest of Otago."},
+    {"district": "Aorangi", "from": "2027-04-14", "to": "2027-05-05", "courses": 19,
+     "note": "Up through Waimate, Timaru and the Mackenzie to Ashburton."},
+    {"district": "Canterbury", "from": "2027-05-06", "to": "2027-05-28", "courses": 19,
+     "note": "Whatever is left in Canterbury, including North Canterbury and Banks Peninsula."},
+    {"district": "Tasman", "from": "2027-05-29", "to": "2027-06-30", "courses": 26,
+     "note": "Kaikōura, Marlborough, Nelson and Golden Bay, then down the West Coast to finish."}
+  ],
   "charity": {
     "name": "BetterMan",
     "url": "https://www.betterman.org.nz/",

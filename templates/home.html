@@ -40,6 +40,9 @@
     </aside>
   </div>
 </section>
+<div class="kiwi-band" aria-hidden="true">
+  <div class="road road-kiwi"><img class="hopper" src="assets/img/kiwi-full.png?v={{ver}}" alt="" width="96" height="88"></div>
+</div>
 
 <section id="map" class="explorer">
   <div class="wrap">
@@ -106,10 +109,11 @@
 
 <section id="districts" class="districts wrap">
   <header class="section-head">
-    <p class="label">{{districts_n}} districts · {{total}} clubs</p>
-    <h2>South Island golf courses by district</h2>
+    <p class="label">The route · {{route_span}}</p>
+    <h2>Where I’ll be, and when</h2>
+    <p class="lead">{{total}} golf clubs across {{districts_n}} districts. These dates are a rough plan and will move with the weather and the invitations, so message me if I’m heading your way.</p>
   </header>
-  <ol class="district-rows">{{district_rows}}</ol>
+  <ol class="route-rows">{{route_rows}}</ol>
 </section>
 
 <section id="match" class="match wrap">
