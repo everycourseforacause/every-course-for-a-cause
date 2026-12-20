@@ -46,7 +46,7 @@ def donors_text(f):
 
 
 def hero_give():
-    """The live total under the hero buttons, copied from Givealittle every 15 minutes by fetch_total.py."""
+    """The live total under the hero buttons, copied from Givealittle by fetch_total.py (GitHub runs it roughly every 15 to 45 minutes)."""
     f = CHAPTER["fundraiser"]
     if f.get("raised") is None or not f.get("goal"):
         return ""
@@ -58,7 +58,7 @@ def hero_give():
             f'<span><b>${f["goal"]:,.0f}</b> goal</span></span>'
             f'<span class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{round(pct)}" '
             f'aria-label="Raised so far for {CHARITY}"><span style="width:{pct}%"></span></span>'
-            f'<span class="give-note">{who}live from Givealittle</span></a>')
+            f'<span class="give-note">{who}updated about every half hour from Givealittle</span></a>')
 
 
 def fundraiser_html():
