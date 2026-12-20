@@ -225,7 +225,8 @@ FAQ = [
      "next. Each club on the map changes to played after the round."),
     ("Where can I get help if I’m struggling?",
      'In New Zealand you can free call or text <a href="tel:1737">1737</a> at any time to talk with a '
-     f'trained counsellor. In an emergency, call 111. <a href="{BETTERMAN}" rel="noopener">BetterMan’s website</a> '
+     'trained counsellor. In the United States, call or text <a href="tel:988">988</a> any time to reach the Suicide &amp; Crisis Lifeline. '
+     f'In an emergency, call 111 in New Zealand or 911 in the US. <a href="{BETTERMAN}" rel="noopener">BetterMan’s website</a> '
      "also has a Get Help page."),
 ]
 

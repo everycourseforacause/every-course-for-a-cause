@@ -721,3 +721,17 @@ body { background: var(--cream); }
   .masthead, .explorer, .footer ul, .match-card { display: none; }
   .board { background: none; color: var(--ink); }
 }
+
+/* On phones and tablets the BetterMan box sits under the story in the same navy section,
+   so it turns into a cream scorecard with an amber top edge to break the page up. */
+@media (max-width: 1000px) {
+  .board .partner { background: var(--card); color: var(--ink); border: 0; border-top: 6px solid var(--tussock); box-shadow: 0 14px 34px rgba(0, 0, 0, .35); margin-top: .6rem; }
+  .board .partner .label { color: var(--flag); }
+  .board .partner h3 { color: var(--ink); }
+  .board .partner a { color: var(--ink); }
+  .board .partner .fine { color: #4a5a70; }
+  .board .partner .giving { border-top-color: rgba(20, 35, 57, .2); }
+  .board .partner .meter { border-color: rgba(20, 35, 57, .5); }
+  .board .partner .btn-flag { display: block; text-align: center; background: var(--ink); border-color: var(--ink); color: var(--card); }
+  .board .partner .btn-flag:hover { background: var(--flag); border-color: var(--flag); color: #fff; }
+}
