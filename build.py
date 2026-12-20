@@ -30,7 +30,7 @@ YOUTUBE = CHAPTER["social"]["youtube"]
 CHARITY = CHAPTER["charity"]["name"]
 GIVE_PAGE = CHAPTER["fundraiser"].get("page") or ""
 BETTERMAN = CHAPTER["charity"]["url"]
-MATCH_RULE = ('Beat me and I donate {amount} to {charity}. If I beat you, you can give whatever you’re comfortable with. There’s no obligation.'
+MATCH_RULE = ('Whoever loses makes a donation to {charity} in the winner’s name. Beat me and I give {amount} in yours. If I win, give whatever you’re comfortable with. There’s no obligation.'
               .format(amount=CHAPTER["match"]["amount"], charity=CHARITY))
 
 

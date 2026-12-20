@@ -197,7 +197,7 @@
         pins.push({ c: c, pin: pin });
         if (c.d === district) frame.push(c.ll);
       });
-      if (mine) { m.setView(mine.getLatLng(), 19); mine.bringToFront(); }
+      if (mine) { m.setView(mine.getLatLng(), 17); mine.bringToFront(); }
       else m.fitBounds(L.latLngBounds(frame).pad(0.06));
     }, function () {
       mini.textContent = '';
@@ -592,7 +592,7 @@
     if (markers[selected]) {
       markers[selected].setStyle(markerStyle(c, true)).bringToFront();
       // land at the zoom Google Maps opens a golf course at, so the whole course fills the map
-      map.flyTo(c.ll, 19, { animate: true, duration: 1.2 });
+      map.flyTo(c.ll, 17, { animate: true, duration: 1.2 });
     }
     showCard(c);
   }
