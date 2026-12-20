@@ -463,8 +463,15 @@ def course_ld(c):
     return item
 
 
+CHANGED = set()   # pages whose content differs from the last build, for the sitemap's lastmod
+
+
 def write(path, text):
     path.parent.mkdir(parents=True, exist_ok=True)
+    # Asset version stamps change every page on a CSS or JS edit; that isn't new content.
+    plain = lambda s: re.sub(r"\?v=[0-9a-f]+", "", s)
+    if not path.exists() or plain(path.read_text(encoding="utf-8")) != plain(text):
+        CHANGED.add(path.resolve())
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
@@ -619,8 +626,8 @@ def main():
     faq_ctx = dict(total=total, nine=nine, eighteen=eighteen, odd=odd_text.strip())
     faq = [(q, a.format(**faq_ctx)) for q, a in FAQ]
     faq_html = "".join(f"<div><dt>{esc(q)}</dt><dd>{a}</dd></div>" for q, a in faq)
-    desc = (f"Cody Nelson is playing all {total} South Island golf clubs in 2027 to raise money for "
-            "men’s mental health with BetterMan. Find your club and play a match.")
+    desc = (f"Cody Nelson is playing all {total} South Island golf clubs from December 2026 "
+            "for BetterMan and men’s mental health. Find your club and play a match.")
     assert len(desc) <= 155, len(desc)
     ld = {
         "@context": "https://schema.org",
@@ -629,7 +636,7 @@ def main():
              "description": desc, "inLanguage": "en-NZ", "publisher": {"@id": SITE + "#cody"}},
             {"@type": "Person", "@id": SITE + "#cody", "name": "Cody Nelson", "url": SITE,
              "description": "Golfer playing every golf course in the world for charity, starting with "
-                            "New Zealand’s South Island in 2027.",
+                            "New Zealand’s South Island in December 2026.",
              "sameAs": [INSTAGRAM, YOUTUBE]},
             {"@type": "FAQPage", "mainEntity": [
                 {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}}
@@ -771,14 +778,14 @@ def main():
                 rating = (kiwi_row(c["kiwis"], "../../") + f' {c["kiwis"]:g} out of 5') if c["kiwis"] else "To come"
                 facts.append(("Kiwi rating", rating))
                 story = (f'<h2>Played {nice_date(c["played"])}</h2><p class="fine">One of the {total} South Island '
-                         f'golf clubs I’m playing in 2027 to raise money for <a href="{BETTERMAN}" rel="noopener">'
+                         f'golf clubs I’m playing between December 2026 and June 2027 to raise money for <a href="{BETTERMAN}" rel="noopener">'
                          f'BetterMan</a> and men’s mental health.</p>')
                 story += f'<p>{esc(c["note"])}</p>' if c["note"] else "<p>The write-up is on its way.</p>"
                 if c["video"]:
                     story += f'<p class="actions"><a class="btn btn-flag" href="{esc(c["video"])}" rel="noopener">Watch the round</a></p>'
             else:
                 facts.append(("Kiwi rating", kiwi_row(0, "../../") + " Not yet rated"))
-                story = (f'<h2>Still to play</h2><p>I’m Cody Nelson, and in 2027 I’m playing every golf club on '
+                story = (f'<h2>Still to play</h2><p>I’m Cody Nelson, and between December 2026 and June 2027 I’m playing every golf club on '
                          f'the South Island to raise money for <a href="{BETTERMAN}" rel="noopener">BetterMan</a> and '
                          f'men’s mental health. I haven’t played {esc(short(c))} yet. After the round, the story, '
                          f'the score, the Kiwi rating and the film go on this page.</p>'
@@ -795,7 +802,7 @@ def main():
                 c_title = f'{c["name"]} | {BRAND}'
             if len(c_title) > 60:
                 c_title = f'{c["name"]}, {town_last}'
-            tail = (f'one of {total} South Island golf clubs Cody Nelson is playing in 2027 to raise money '
+            tail = (f'one of {total} South Island golf clubs Cody Nelson is playing from December 2026 to raise money '
                     f'for BetterMan.')
             if c["played"]:
                 tail = (f'played {nice_date(c["played"])} on Cody Nelson’s trip round all {total} South Island '
@@ -862,9 +869,17 @@ def main():
                  '<p class="lead">The page you were after isn’t here. Take a drop and head back to the first tee.</p>'
                  '<p class="actions"><a class="btn btn-flag" href="./">Back to the home page</a></p></section>'),
     ))
-    write(ROOT / "sitemap.xml",
+    # lastmod: keep each page's date from the last sitemap unless the page itself changed.
+    sm = ROOT / "sitemap.xml"
+    old = dict(re.findall(r"<loc>(.*?)</loc><lastmod>(.*?)</lastmod>",
+                          sm.read_text(encoding="utf-8"))) if sm.exists() else {}
+    today = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=13))).date().isoformat()
+    def lastmod(u):
+        f = (ROOT / u[len(SITE):] / "index.html").resolve()
+        return today if f in CHANGED or u not in old else old[u]
+    write(sm,
           '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-          + "".join(f"  <url><loc>{u}</loc></url>\n" for u in pages)
+          + "".join(f"  <url><loc>{u}</loc><lastmod>{lastmod(u)}</lastmod></url>\n" for u in pages)
           + "</urlset>\n")
     print(f"built {len(pages)} pages: {played} of {total} played")
 
