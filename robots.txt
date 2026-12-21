@@ -4,6 +4,7 @@ Disallow: /templates/
 Disallow: /data/
 Disallow: /build.py
 Disallow: /fetch_total.py
+Disallow: /add_photo.py
 Disallow: /admin/
 
 Sitemap: https://everycourseforacause.com/sitemap.xml

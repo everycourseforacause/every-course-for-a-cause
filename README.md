@@ -28,6 +28,18 @@ club, the sitemap and the map data, so the totals, the scorecard and the pins
 all stay in step. The club's own page picks up the date, score, rating, note
 and video.
 
+### Photos
+
+    python add_photo.py wyndham IMG_1234.HEIC IMG_1235.jpg --alt "The 9th green at sunset"
+
+This needs Pillow and pillow-heif: `pip install pillow pillow-heif`. Each photo is
+turned upright and shrunk to 1600 px, with a 640 px thumbnail. It's stripped of GPS
+and camera data and saved in `assets/photos/<club-id>/`. It's then listed under the
+club's `"photos"` in `data/clubs.json`. Run `python build.py` after.
+
+Photos show as a grid on the club page and across the top of the club's card on the
+map. The first photo is also the picture shown when someone shares the club page.
+
 ## Adding or removing a club
 
 Add or delete its line in `data/clubs.json` and rebuild. Every count on the

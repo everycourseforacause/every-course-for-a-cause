@@ -555,6 +555,16 @@
     links.appendChild(more);
 
     card.appendChild(close);
+    card.classList.toggle('has-photo', !!c.ph);
+    if (c.ph) {
+      var pic = el('a', '', 'photo');
+      pic.href = c.u;
+      var img = el('img');
+      img.src = c.ph;
+      img.alt = '';
+      pic.appendChild(img);
+      card.appendChild(pic);
+    }
     card.appendChild(title);
     card.appendChild(el('p', meta));
     card.appendChild(status);

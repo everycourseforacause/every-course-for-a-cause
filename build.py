@@ -428,6 +428,23 @@ def island_svg(clubs, cls="island", label="", view=None, show=None, dim=None, on
     )
 
 
+def photo_src(p, small=False):
+    """A club photo's path from the site root (add_photo.py makes both sizes)."""
+    club = p["file"].rsplit("-", 1)[0]
+    return f'assets/photos/{club}/{p["file"]}{"-sm" if small else ""}.jpg'
+
+
+def gallery(c, root):
+    """The photos on a club page: thumbnails that open the full-size picture."""
+    if not c.get("photos"):
+        return ""
+    figs = "".join(
+        f'<a href="{root}{photo_src(p)}"><img src="{root}{photo_src(p, small=True)}" alt="{esc(p["alt"])}" '
+        f'width="{p["w"]}" height="{p["h"]}" loading="{"eager" if i == 0 else "lazy"}"></a>'
+        for i, p in enumerate(c["photos"]))
+    return f'<div class="gallery{" one" if len(c["photos"]) == 1 else ""}">{figs}</div>'
+
+
 def render(template, /, **ctx):
     text = (ROOT / "templates" / template).read_text(encoding="utf-8")
 
@@ -503,13 +520,17 @@ def main():
         # the hero's donate button: the Givealittle page once there is one, the cause section until then
         donate_url=html.escape(CHAPTER["fundraiser"].get("page") or "#cause"),
         site=SITE, districts_n=len(DISTRICTS), kiwi=kiwi_row(4.5),
+        # the picture shown when a page is shared; a club page with photos swaps in its first one
+        og_image=SITE + "assets/img/og.png", og_w=1200, og_h=630,
+        og_alt="Every Course for a Cause: a dot map of every golf club on New Zealand’s South Island",
     )
     pages = [SITE]
 
     # the data the map script reads
     slim = [
         dict(id=c["id"], n=c["name"], t=c["town"], d=c["district"], h=c["holes"], u=c["url"],
-             ll=[c["lat"], c["lng"]], p=c["played"], s=c["score"], k=c["kiwis"], g=c["place"], v=c["video"], note=c["note"])
+             ll=[c["lat"], c["lng"]], p=c["played"], s=c["score"], k=c["kiwis"], g=c["place"], v=c["video"], note=c["note"],
+             ph=photo_src(c["photos"][0], small=True) if c.get("photos") else None)
         for c in clubs_az
     ]
     write(ROOT / "assets" / "js" / "clubs.js",
@@ -795,6 +816,7 @@ def main():
                          f'<a class="btn" href="{directions(c)}" rel="noopener">Directions</a>'
                          f'<a class="btn" href="../../#club={c["id"]}">See it on the course map</a></p>')
 
+            story += gallery(c, "../../")
             c_url = SITE + c["url"]
             pages.append(c_url)
             town_last = c["town"].split(", ")[-1]
@@ -829,7 +851,8 @@ def main():
                 lead += f'{esc(at(c))}, one of {words(k)} clubs {where}. It’s in the {name} golf district.'
             ld_c = {"@context": "https://schema.org", "@graph": [
                 crumbs_ld((BRAND, SITE), (f"{name} golf courses", url), (c["name"], c_url)),
-                dict(course_ld(c), url=c.get("website") or c_url, mainEntityOfPage=c_url)]}
+                dict(course_ld(c), url=c.get("website") or c_url, mainEntityOfPage=c_url,
+                     **({"image": [SITE + photo_src(p) for p in c["photos"]]} if c.get("photos") else {}))]}
             x, y = xy(c["lat"], c["lng"])
             view = (round(x - 75, 1), round(y - 89, 1), 150, 178)
             page_c = render(
@@ -846,8 +869,12 @@ def main():
                 prev_url=mine[j - 1]["id"], prev_name=esc(mine[j - 1]["name"]),
                 next_url=mine[(j + 1) % n]["id"], next_name=esc(mine[(j + 1) % n]["name"]),
             )
+            share = {}
+            if c.get("photos"):
+                p = c["photos"][0]
+                share = dict(og_image=SITE + photo_src(p), og_w=p["w"], og_h=p["h"], og_alt=esc(p["alt"]))
             write(ROOT / slug / c["id"] / "index.html", render(
-                "base.html", **common, root="../../", home="../../",
+                "base.html", **dict(common, **share), root="../../", home="../../",
                 title=esc(c_title), description=esc(c_desc),
                 og_title=esc(f'{c["name"]}: one of {total} South Island golf clubs'),
                 head=head_tags(c_url, ld_c), content=page_c,
