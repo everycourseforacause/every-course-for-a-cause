@@ -493,6 +493,79 @@ def write(path, text):
     path.write_text(text, encoding="utf-8", newline="\n")
 
 
+# ---------- the roads between courses ----------
+# On the map the route line follows the roads for any drive longer than ROAD_FROM_KM (a short
+# hop across town stays a straight line). Each drive is asked of the OSRM route planner, the
+# free one on OpenStreetMap data, once, then kept in data/roads.json so later builds don't ask again.
+ROADS_FILE = ROOT / "data" / "roads.json"
+ROAD_FROM_KM = 5
+OSRM = "https://router.project-osrm.org/route/v1/driving/"
+
+
+def thin(points, metres=60):
+    """Drop the points a line can lose without moving more than about `metres` (Douglas-Peucker)."""
+    if len(points) < 3:
+        return points
+    lat0 = math.radians(points[0][0])
+    xy = [(p[1] * 111320 * math.cos(lat0), p[0] * 110540) for p in points]
+    keep = [False] * len(points)
+    keep[0] = keep[-1] = True
+    stack = [(0, len(points) - 1)]
+    while stack:
+        i, j = stack.pop()
+        (x1, y1), (x2, y2) = xy[i], xy[j]
+        dx, dy = x2 - x1, y2 - y1
+        span = math.hypot(dx, dy) or 1e-9
+        far, at = 0, None
+        for k in range(i + 1, j):
+            x, y = xy[k]
+            d = abs(dy * (x - x1) - dx * (y - y1)) / span
+            if d > far:
+                far, at = d, k
+        if at is not None and far > metres:
+            keep[at] = True
+            stack += [(i, at), (at, j)]
+    return [p for p, k in zip(points, keep) if k]
+
+
+def fetch_road(a, b):
+    """The driving route from a to b as [[lat, lng], ...], or None if it can't be had right now."""
+    import time
+    import urllib.request
+    url = f"{OSRM}{a['lng']},{a['lat']};{b['lng']},{b['lat']}?overview=full&geometries=geojson"
+    req = urllib.request.Request(url, headers={"User-Agent": "every-course-for-a-cause-site-build"})
+    try:
+        time.sleep(1)   # the free planner asks for no more than one request a second
+        with urllib.request.urlopen(req, timeout=30) as r:
+            data = json.loads(r.read().decode("utf-8"))
+        line = [[round(y, 5), round(x, 5)] for x, y in data["routes"][0]["geometry"]["coordinates"]]
+    except Exception as e:   # no network, or the planner is busy: draw this drive straight for now
+        print(f"note: couldn't get the road from {a['name']} to {b['name']} ({e}); drawing it straight")
+        return None
+    return thin(line)
+
+
+def road_legs(done):
+    """For each played course after the first, the road from the course before it (inner points only)."""
+    roads = json.loads(ROADS_FILE.read_text(encoding="utf-8")) if ROADS_FILE.exists() else {}
+    legs, changed = {}, False
+    for a, b in zip(done, done[1:]):
+        if km_between(a, b) < ROAD_FROM_KM:
+            continue
+        key = f"{a['id']}>{b['id']}"
+        if key not in roads:
+            line = fetch_road(a, b)
+            if line is None:
+                continue
+            roads[key] = line
+            changed = True
+        # the map gets a lighter copy: within about 150 m of the road is plenty at the zooms it shows
+        legs[b["id"]] = [[round(y, 4), round(x, 4)] for y, x in thin(roads[key], 150)[1:-1]]
+    if changed:
+        write(ROADS_FILE, json.dumps(roads, separators=(",", ":"), sort_keys=True) + "\n")
+    return legs
+
+
 def main():
     clubs = json.loads((ROOT / "data" / "clubs.json").read_text(encoding="utf-8"))
     clubs_az = sorted(clubs, key=by_name)
@@ -503,6 +576,7 @@ def main():
     done = sorted((c for c in clubs if c["played"]),
                   key=lambda c: (c["played"], c.get("order") or 0, clubs.index(c)))
     number = {c["id"]: i + 1 for i, c in enumerate(done)}
+    roads = road_legs(done)
     nine = sum(1 for c in clubs if c["holes"] == 9)
     eighteen = sum(1 for c in clubs if c["holes"] == 18)
     unknown = sum(1 for c in clubs if not c["holes"])
@@ -536,7 +610,7 @@ def main():
         dict(id=c["id"], n=c["name"], t=c["town"], d=c["district"], h=c["holes"], u=c["url"],
              ll=[c["lat"], c["lng"]], p=c["played"], s=c["score"], k=c["kiwis"], g=c["place"], v=c["video"], note=c["note"],
              ph=photo_src(c["photos"][0], small=True) if c.get("photos") else None,
-             o=number.get(c["id"]))
+             o=number.get(c["id"]), r=roads.get(c["id"]))
         for c in clubs_az
     ]
     write(ROOT / "assets" / "js" / "clubs.js",

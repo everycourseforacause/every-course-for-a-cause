@@ -93,6 +93,8 @@
   var phone = window.matchMedia('(max-width: 900px)');
   var small = phone.matches;
   var aerial = true;        // which base map is showing; pins need a light ring over imagery
+  var far = false;          // zoomed out too far for course numbers
+  var NUMBERS_FROM = 9;     // the zoom level the numbers show from
 
   function el(tag, text, cls) {
     var n = document.createElement(tag);
@@ -105,7 +107,7 @@
   function markerStyle(c, on) {
     if (pending[c.id]) c = { p: null, o: null };
     return {
-      radius: on ? 13 : (c.o ? 10 : (small ? 4.5 : 6)),
+      radius: on ? 13 : (c.o && !far ? 10 : (small ? 4.5 : 6)),
       weight: on ? 4 : (small ? 1.5 : 2),
       color: on ? '#10233f' : (c.p ? (aerial ? '#fff' : '#1d5b3a') : '#142339'),
       fillColor: on ? '#fff' : (c.p ? '#1d5b3a' : '#f9faf6'),
@@ -122,7 +124,30 @@
   function drawRoute(map, clubs, animate, restyle) {
     var done = clubs.filter(function (c) { return c.o; }).sort(function (a, b) { return a.o - b.o; });
     var labels = {};
-    var pts = done.map(function (c) { return L.latLng(c.ll); });
+    // legs[i] runs from course i to course i+1, along the roads when the build found them (c.r)
+    var legs = done.slice(1).map(function (c, i) {
+      return [done[i].ll].concat(c.r || [], [c.ll]).map(function (p) { return L.latLng(p); });
+    });
+    var pts = legs.length ? [legs[0][0]] : done.map(function (c) { return L.latLng(c.ll); });
+    legs.forEach(function (l) { pts = pts.concat(l.slice(1)); });
+    // how far along a leg each of its points is, 0 to 1, so the line can draw out at an even pace
+    var along = legs.map(function (l) {
+      var d = [0];
+      for (var j = 1; j < l.length; j++) d.push(d[j - 1] + l[j - 1].distanceTo(l[j]));
+      var total = d[d.length - 1] || 1;
+      return d.map(function (x) { return x / total; });
+    });
+    // the line from the first course to fraction f of leg i
+    function partial(i, f) {
+      var out = [legs[0][0]];
+      for (var j = 0; j < i; j++) out = out.concat(legs[j].slice(1));
+      var l = legs[i], a = along[i], k = 1;
+      while (k < l.length - 1 && a[k] < f) k++;
+      out = out.concat(l.slice(1, k));
+      var s = (f - a[k - 1]) / ((a[k] - a[k - 1]) || 1);
+      out.push(L.latLng(l[k - 1].lat + (l[k].lat - l[k - 1].lat) * s, l[k - 1].lng + (l[k].lng - l[k - 1].lng) * s));
+      return out;
+    }
     var under = L.polyline([], { color: '#10233f', weight: 6, opacity: 0.55, interactive: false }).addTo(map);
     var over = L.polyline([], { color: '#e4b23a', weight: 3, opacity: 1, dashArray: '8 6', interactive: false }).addTo(map);
     var reached = 0;
@@ -156,8 +181,7 @@
         var k = (t - t0) / leg;
         var i = Math.floor(k);
         if (i >= done.length - 1) { line(pts); while (reached < done.length) reach(reached++, true); return; }
-        var a = pts[i], b = pts[i + 1], f = k - i;
-        line(pts.slice(0, i + 1).concat([L.latLng(a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f)]));
+        line(partial(i, k - i));
         while (reached <= i) reach(reached++, true);
         requestAnimationFrame(frame);
       }
@@ -204,6 +228,17 @@
       restyle();
     });
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
+    // Zoomed out, the course numbers pile up on each other, so they hide and played pins go back to
+    // dot size (still green, with the route line). They come back a few steps in.
+    function farCheck() {
+      var now = map.getZoom() < NUMBERS_FROM;
+      if (now === far) return;
+      far = now;
+      box.classList.toggle('route-far', far);
+      setTimeout(restyle, 0);   // after Leaflet has finished placing the pins at the new zoom
+    }
+    map.on('zoomend', farCheck);
+    map.whenReady(farCheck);
 
     var hint = null;
     if (touch) {

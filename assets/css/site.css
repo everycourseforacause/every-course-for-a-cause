@@ -755,3 +755,4 @@ body { background: var(--cream); }
   border-radius:10px; font:700 11px/1 var(--text); letter-spacing:-.02em; box-shadow:0 0 0 1.5px #fff; }
 .route-num span.pop { animation:route-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
 @keyframes route-pop { from { transform:scale(0); opacity:0; } to { transform:scale(1); opacity:1; } }
+.route-far .route-num { display:none !important; }
