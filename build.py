@@ -651,8 +651,9 @@ def main():
         club_items.append(
             f'<li data-id="{c["id"]}" data-district="{c["district"].lower()}" data-state="{state}" '
             f'data-find="{esc(fold(find))}"><a href="{c["url"]}">'
-            f'<span class="pin {state}" aria-hidden="true"></span>'
-            f'<span class="club-name">{esc(c["name"])}</span>'
+            + (f'<span class="pin done num" title="Course {number[c["id"]]} of the trip">{number[c["id"]]}</span>'
+               if c["played"] else '<span class="pin todo" aria-hidden="true"></span>')
+            + f'<span class="club-name">{esc(c["name"])}</span>'
             f'<span class="club-meta">{esc(c["town"])} · {c["district"]} · {holes_text(c["holes"])}</span>'
             f'</a></li>'
         )
@@ -794,7 +795,8 @@ def main():
             rows = []
             for c in (c for c in mine if c["area"] == area):
                 if c["played"]:
-                    status = f'<span class="pin done" aria-hidden="true"></span>Played {nice_date(c["played"])}'
+                    status = (f'<span class="pin done num" title="Course {number[c["id"]]} of the trip">'
+                              f'{number[c["id"]]}</span>Played {nice_date(c["played"])}')
                 else:
                     status = '<span class="pin todo" aria-hidden="true"></span>Still to play'
                 rows.append(

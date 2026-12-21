@@ -616,10 +616,10 @@
     page.href = c.u;
     title.appendChild(page);
     var status = el('p', '', 'status');
-    status.appendChild(el('span', '', 'pin ' + (c.p ? 'done' : 'todo')));
+    status.appendChild(el('span', c.o ? String(c.o) : '', 'pin ' + (c.p ? 'done' : 'todo') + (c.o ? ' num' : '')));
     var line = 'Still to play · not yet rated';
     if (c.p) {
-      line = 'Played ' + niceDate(c.p);
+      line = (c.o ? 'Course ' + c.o + ' · played ' : 'Played ') + niceDate(c.p);
       if (c.s) line += ' · shot ' + c.s;
       line += c.k ? ' · ' + c.k + ' kiwis out of 5' : ' · rating to come';
     }
