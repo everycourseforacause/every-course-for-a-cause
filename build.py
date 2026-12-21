@@ -494,11 +494,10 @@ def write(path, text):
 
 
 # ---------- the roads between courses ----------
-# On the map the route line follows the roads for any drive longer than ROAD_FROM_KM (a short
-# hop across town stays a straight line). Each drive is asked of the OSRM route planner, the
+# On the map the route line follows the roads for every drive, even a short hop across town.
+# Each drive is asked of the OSRM route planner, the
 # free one on OpenStreetMap data, once, then kept in data/roads.json so later builds don't ask again.
 ROADS_FILE = ROOT / "data" / "roads.json"
-ROAD_FROM_KM = 5
 OSRM = "https://router.project-osrm.org/route/v1/driving/"
 
 
@@ -550,8 +549,6 @@ def road_legs(done):
     roads = json.loads(ROADS_FILE.read_text(encoding="utf-8")) if ROADS_FILE.exists() else {}
     legs, changed = {}, False
     for a, b in zip(done, done[1:]):
-        if km_between(a, b) < ROAD_FROM_KM:
-            continue
         key = f"{a['id']}>{b['id']}"
         if key not in roads:
             line = fetch_road(a, b)
@@ -559,8 +556,10 @@ def road_legs(done):
                 continue
             roads[key] = line
             changed = True
-        # the map gets a lighter copy: within about 150 m of the road is plenty at the zooms it shows
-        legs[b["id"]] = [[round(y, 4), round(x, 4)] for y, x in thin(roads[key], 150)[1:-1]]
+        # the map gets a lighter copy: a long drive is seen zoomed out, so 150 m from the road is
+        # plenty; a hop across town is seen up close, so it keeps more of its corners
+        near = max(15, min(150, km_between(a, b) * 20))
+        legs[b["id"]] = [[round(y, 5), round(x, 5)] for y, x in thin(roads[key], near)[1:-1]]
     if changed:
         write(ROADS_FILE, json.dumps(roads, separators=(",", ":"), sort_keys=True) + "\n")
     return legs
