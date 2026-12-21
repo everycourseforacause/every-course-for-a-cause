@@ -103,14 +103,67 @@
 
   // the chosen club stays white: it gets bigger and takes a navy ring
   function markerStyle(c, on) {
+    if (pending[c.id]) c = { p: null, o: null };
     return {
-      radius: on ? 10 : (small ? 4.5 : 6),
+      radius: on ? 13 : (c.o ? 10 : (small ? 4.5 : 6)),
       weight: on ? 4 : (small ? 1.5 : 2),
       color: on ? '#10233f' : (c.p ? (aerial ? '#fff' : '#1d5b3a') : '#142339'),
       fillColor: on ? '#fff' : (c.p ? '#1d5b3a' : '#f9faf6'),
       opacity: 1,
       fillOpacity: 1
     };
+  }
+
+  // The trip so far: a line from course to course in the order played, and each played course's number
+  // (1 to 151) on its pin. Both come from window.CLUBS, so they grow on their own after each round.
+  // With animate, nothing shows until play() is called: then the line runs from course 1 onwards and
+  // each pin turns green and takes its number as the line reaches it. restyle(c) repaints one club's pin.
+  var pending = {};         // played clubs the animated line hasn't reached yet: drawn as still to play
+  function drawRoute(map, clubs, animate, restyle) {
+    var done = clubs.filter(function (c) { return c.o; }).sort(function (a, b) { return a.o - b.o; });
+    var labels = {};
+    var pts = done.map(function (c) { return L.latLng(c.ll); });
+    var under = L.polyline([], { color: '#10233f', weight: 6, opacity: 0.55, interactive: false }).addTo(map);
+    var over = L.polyline([], { color: '#e4b23a', weight: 3, opacity: 1, dashArray: '8 6', interactive: false }).addTo(map);
+    var reached = 0;
+    function line(list) { under.setLatLngs(list); over.setLatLngs(list); }
+    function reach(i, pop) {
+      var c = done[i];
+      var w = c.o > 99 ? 26 : 20;
+      delete pending[c.id];
+      labels[c.id] = L.marker(c.ll, {
+        interactive: false, keyboard: false,
+        icon: L.divIcon({ className: 'route-num', html: '<span' + (pop ? ' class="pop"' : '') + '>' + c.o + '</span>',
+                          iconSize: [w, 20], iconAnchor: [w / 2, 10] })
+      }).addTo(map);
+      if (restyle) restyle(c);
+    }
+    function all() { line(pts); while (reached < done.length) reach(reached++, false); }
+    if (!animate || !done.length) { all(); return { labels: labels, play: function () {} }; }
+
+    done.forEach(function (c) { pending[c.id] = true; });
+    var started = false;
+    function play() {
+      if (started) return;
+      started = true;
+      // about 7 seconds for the whole trip, but never so fast a leg can't be seen or so slow it drags
+      var leg = Math.max(90, Math.min(700, 7000 / done.length));
+      var t0 = null;
+      reach(reached++, true);
+      if (done.length === 1) return;
+      function frame(t) {
+        if (t0 === null) t0 = t;
+        var k = (t - t0) / leg;
+        var i = Math.floor(k);
+        if (i >= done.length - 1) { line(pts); while (reached < done.length) reach(reached++, true); return; }
+        var a = pts[i], b = pts[i + 1], f = k - i;
+        line(pts.slice(0, i + 1).concat([L.latLng(a.lat + (b.lat - a.lat) * f, a.lng + (b.lng - a.lng) * f)]));
+        while (reached <= i) reach(reached++, true);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+    return { labels: labels, play: play };
   }
 
   function loadLeaflet(root, ready, failed) {
@@ -188,9 +241,10 @@
       };
       var m = makeMap(mini, function () { pins.forEach(function (p) { p.pin.setStyle(style(p.c)); }); });
       var mine = null;
+      drawRoute(m, window.CLUBS, false);
       window.CLUBS.forEach(function (c) {
         var pin = L.circleMarker(c.ll, style(c));
-        pin.bindTooltip(c.n, { direction: 'top', offset: [0, -6] });
+        pin.bindTooltip((c.o ? c.o + '. ' : '') + c.n, { direction: 'top', offset: [0, -10] });
         if (c.id === here) mine = pin;
         else pin.on('click', function () { location.href = mini.dataset.root + c.u; });
         pin.addTo(m);
@@ -447,6 +501,7 @@
 
   var map = null;
   var markers = {};
+  var labels = {};
   var selected = null;
   var empty = null;
   var wanted = null;
@@ -498,8 +553,9 @@
       ids.forEach(function (id) { shown[id] = true; });
       Object.keys(markers).forEach(function (id) {
         var m = markers[id];
-        if (shown[id]) { if (!map.hasLayer(m)) m.addTo(map); pts.push(m.getLatLng()); }
-        else if (map.hasLayer(m)) map.removeLayer(m);
+        var n = labels[id];
+        if (shown[id]) { if (!map.hasLayer(m)) m.addTo(map); if (n && !map.hasLayer(n)) n.addTo(map); pts.push(m.getLatLng()); }
+        else { if (map.hasLayer(m)) map.removeLayer(m); if (n && map.hasLayer(n)) map.removeLayer(n); }
       });
       if (fit && pts.length) map.fitBounds(L.latLngBounds(pts).pad(0.08), { maxZoom: 12 });
     }
@@ -654,9 +710,14 @@
       });
     });
 
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var route = drawRoute(map, clubs, !still, function (c) {
+      if (markers[c.id]) markers[c.id].setStyle(markerStyle(c, c.id === selected));
+    });
+    labels = route.labels;
     clubs.forEach(function (c) {
       var m = L.circleMarker(c.ll, markerStyle(c, false));
-      m.bindTooltip(c.n, { direction: 'top', offset: [0, -6] });
+      m.bindTooltip((c.o ? c.o + '. ' : '') + c.n, { direction: 'top', offset: [0, -10] });
       m.on('click', function (e) {
         L.DomEvent.stopPropagation(e);
         select(c.id, { scrollList: true, pan: false });
@@ -687,6 +748,15 @@
     });
     map.addControl(new Reset());
     applyFilters(true);
+    // run the route once the map is properly in view
+    if ('IntersectionObserver' in window) {
+      var watch = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        watch.disconnect();
+        setTimeout(route.play, 400);
+      }, { threshold: 0.5 });
+      watch.observe(box);
+    } else route.play();
     if (wanted) {
       select(wanted, { scrollList: true });
       wanted = null;

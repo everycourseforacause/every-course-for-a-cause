@@ -748,3 +748,10 @@ body { background: var(--cream); }
 .club-card .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .club-card .photo + h3 { margin-top: 0; }
 .club-card.has-photo .close { z-index: 1; background: var(--paper); top: .5rem; right: .5rem; }
+
+/* the number of each played course on the maps, in the order played */
+.leaflet-marker-icon.route-num { display:flex !important; pointer-events:none; }
+.route-num span { flex:1; display:flex; align-items:center; justify-content:center; background:var(--fairway); color:#fff;
+  border-radius:10px; font:700 11px/1 var(--text); letter-spacing:-.02em; box-shadow:0 0 0 1.5px #fff; }
+.route-num span.pop { animation:route-pop .45s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes route-pop { from { transform:scale(0); opacity:0; } to { transform:scale(1); opacity:1; } }

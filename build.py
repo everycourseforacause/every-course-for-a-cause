@@ -498,6 +498,11 @@ def main():
     clubs_az = sorted(clubs, key=by_name)
     total = len(clubs)
     played = sum(1 for c in clubs if c["played"])
+    # Course numbers 1 to 151 in the order they were played: by date, then an optional "order"
+    # for two clubs on the same day, then their place in clubs.json.
+    done = sorted((c for c in clubs if c["played"]),
+                  key=lambda c: (c["played"], c.get("order") or 0, clubs.index(c)))
+    number = {c["id"]: i + 1 for i, c in enumerate(done)}
     nine = sum(1 for c in clubs if c["holes"] == 9)
     eighteen = sum(1 for c in clubs if c["holes"] == 18)
     unknown = sum(1 for c in clubs if not c["holes"])
@@ -530,7 +535,8 @@ def main():
     slim = [
         dict(id=c["id"], n=c["name"], t=c["town"], d=c["district"], h=c["holes"], u=c["url"],
              ll=[c["lat"], c["lng"]], p=c["played"], s=c["score"], k=c["kiwis"], g=c["place"], v=c["video"], note=c["note"],
-             ph=photo_src(c["photos"][0], small=True) if c.get("photos") else None)
+             ph=photo_src(c["photos"][0], small=True) if c.get("photos") else None,
+             o=number.get(c["id"]))
         for c in clubs_az
     ]
     write(ROOT / "assets" / "js" / "clubs.js",
