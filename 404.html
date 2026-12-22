@@ -29,6 +29,26 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
 <script>if(/\.github\.io$/.test(location.hostname)){var m=document.createElement("meta");m.name="robots";m.content="noindex";document.head.appendChild(m)}</script>
+<script>
+/* Open at the top. Browsers put a refreshed or reopened page back where it was, and a link copied after a
+   menu tap carries that section (#map). The site's own links to a section, links to one club
+   (#club=, #match=, #district=) and the Back button still go where they point. */
+(function(){
+  var nav=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0],type=nav?nav.type:"navigate",h=location.hash;
+  if(type==="back_forward")return;
+  if(type!=="reload"&&h&&(h.indexOf("=")>0||document.referrer.indexOf(location.origin+"/")===0))return;
+  if("scrollRestoration" in history){
+    history.scrollRestoration="manual";
+    addEventListener("pagehide",function(){history.scrollRestoration="auto"});
+  }
+  if(h)history.replaceState(null,"",location.pathname+location.search);
+  var moved=false;
+  ["wheel","touchstart","pointerdown","keydown"].forEach(function(e){addEventListener(e,function(){moved=true},{once:true,passive:true})});
+  function top(){if(!moved&&scrollY>0)scrollTo({top:0,behavior:"instant"})}
+  addEventListener("DOMContentLoaded",top);
+  addEventListener("load",top);
+})();
+</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
