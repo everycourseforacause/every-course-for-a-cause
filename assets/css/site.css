@@ -723,7 +723,17 @@ body { background: var(--cream); }
 .clubs tbody tr:hover, .count { background: var(--cream); }
 .questions .ledger dt { color: var(--ink); }
 .questions h2::after { content: ""; display: block; width: 3.2rem; height: 5px; margin-top: .55em; background: var(--tussock); }
+
+/* The match section is club navy with the card laid on it, and the questions sit on the deeper
+   cream, so the lower half of the home page isn't one long run of the same cream. */
+.match { background: var(--board); color: var(--card); }
+.match .match-intro .label { color: var(--tussock); }
+.match .match-intro a:hover { color: var(--tussock); }
+.match .match-card { color: var(--ink); border: 0; border-top: 6px solid var(--tussock); box-shadow: 0 14px 34px rgba(0, 0, 0, .35); }
+.questions { background: var(--cream-deep); }
+.questions .ledger, .questions .ledger > div { border-color: rgba(20, 35, 57, .22); }
 @media print {
+  .match { background: none; color: var(--ink); }
   .masthead, .explorer, .footer ul, .match-card { display: none; }
   .board { background: none; color: var(--ink); }
 }

@@ -30,7 +30,7 @@
       });
     }, { rootMargin: '0px 0px -8% 0px' });
     $$('.section-head, .board .split > *, .board.member .wrap > *, .statement, .signoff, .ledger > div, ' +
-       '.district-rows > li, .match-grid > *, .questions > h2, .district-table > *, .club-page .split > *').forEach(function (el) {
+       '.district-rows > li, .match-grid > *, .questions h2, .district-table > *, .club-page .split > *').forEach(function (el) {
       var i = Array.prototype.indexOf.call(el.parentNode.children, el);
       el.classList.add('reveal');
       el.style.transitionDelay = Math.min(i, 5) * 70 + 'ms';
