@@ -138,11 +138,42 @@
     $('#e-holes').value = c.holes || '';
     $('#e-site').value = c.website || '';
     $('#e-view').href = '../' + c.district.toLowerCase() + '/' + c.id + '/';
+    googleBox();
     say('');
     desk.hidden = true;
     editor.hidden = false;
     window.scrollTo(0, 0);
   }
+  // ---------- post the review on Google too ----------
+  // Google has no way for another site to post a review, so this copies the story and opens the
+  // club's own "Write a review" box on Google: pick the stars, paste, add photos, post.
+  function googleBox() {
+    var c = current, box = $('#e-google');
+    var played = $('#e-played').value, note = $('#e-note').value.trim();
+    box.hidden = !(c && c.place && played);
+    if (box.hidden) return;
+    var k = Number($('#e-kiwis').value);
+    var stars = !k ? 'your stars' : (k % 1 ? Math.floor(k) + ' or ' + Math.ceil(k) + ' stars (it’s ' + k + ' kiwis here)'
+                                          : k + (k === 1 ? ' star' : ' stars') + ' (your Kiwi rating)');
+    $('#e-google-how').textContent = 'Copies the story, then opens ' + c.name + '’s “Write a review” on Google. ' +
+      'Sign in if it asks, give it ' + stars + ', paste the story, add your photos and post.';
+    $('#e-google-btn').disabled = !note;
+    $('#e-google-msg').textContent = note ? '' : 'Write the story above first.';
+  }
+  ['#e-played', '#e-kiwis', '#e-note'].forEach(function (id) {
+    $(id).addEventListener('input', googleBox);
+    $(id).addEventListener('change', googleBox);
+  });
+  $('#e-google-btn').addEventListener('click', function () {
+    var note = $('#e-note').value.trim(), msg = $('#e-google-msg');
+    var done = function () { msg.textContent = 'Story copied. In Google’s box, press and hold, then Paste.'; };
+    var fail = function () { msg.textContent = 'Couldn’t copy by itself: select the story above and copy it.'; };
+    // copy while this page still has focus, then open Google inside the same tap so it isn't blocked as a pop-up
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(note).then(done, fail);
+    else fail();
+    window.open('https://search.google.com/local/writereview?placeid=' + encodeURIComponent(current.place), '_blank', 'noopener');
+  });
+
   function closeEditor() {
     editor.hidden = true;
     desk.hidden = false;

@@ -336,6 +336,12 @@ def directions(c):
     return "https://www.google.com/maps/search/?api=1&amp;query=" + query + place
 
 
+def google_place(c):
+    """The club's listing on Google Maps, by its place ID."""
+    query = urllib.parse.quote_plus(f'{c["name"]}, {c["town"]}, New Zealand')
+    return f'https://www.google.com/maps/search/?api=1&amp;query={query}&amp;query_place_id={c["place"]}'
+
+
 def kiwi_row(n=0, root=""):
     """Five kiwis: n of them filled, a half allowed."""
     full, half = int(n), 1 if n % 1 else 0
@@ -874,6 +880,9 @@ def main():
             if c.get("website"):
                 host = urllib.parse.urlparse(c["website"]).netloc.removeprefix("www.")
                 facts.append(("Website", f'<a href="{esc(c["website"])}" rel="noopener">{esc(host)}</a>'))
+            if c.get("place"):
+                # the club's own Google listing: its reviews and photos, and where mine goes after the round
+                facts.append(("Google Maps", f'<a href="{google_place(c)}" rel="noopener">Reviews and photos</a>'))
             if c["played"]:
                 facts.append(("Played", nice_date(c["played"])))
                 if c["score"]:
