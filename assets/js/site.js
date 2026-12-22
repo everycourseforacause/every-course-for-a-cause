@@ -624,17 +624,21 @@
       line += c.k ? ' · ' + c.k + ' kiwis out of 5' : ' · rating to come';
     }
     status.appendChild(document.createTextNode(line));
+    var matchLine = c.m ? el('p', 'Match: ' + c.m, 'match-line') : null;
 
     var links = el('p', '', 'links');
     var dir = el('a', 'Directions', 'btn');
     dir.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(c.n + ', ' + c.t + ', New Zealand') + (c.g ? '&query_place_id=' + c.g : '');
     dir.rel = 'noopener';
     links.appendChild(dir);
-    if (c.v) {
-      var vid = el('a', 'Watch the round', 'btn btn-flag');
-      vid.href = c.v;
-      vid.rel = 'noopener';
-      links.appendChild(vid);
+    if (c.v || c.ig || c.tt) {
+      [[c.v, 'YouTube', 'btn btn-flag'], [c.ig, 'Instagram', 'btn'], [c.tt, 'TikTok', 'btn']].forEach(function (f) {
+        if (!f[0]) return;
+        var a = el('a', f[1], f[2]);
+        a.href = f[0];
+        a.rel = 'noopener';
+        links.appendChild(a);
+      });
     } else if (!c.p) {
       // drops the club into the match card further up the page
       var play = el('a', 'Play me here', 'btn btn-flag');
@@ -659,6 +663,7 @@
     card.appendChild(title);
     card.appendChild(el('p', meta));
     card.appendChild(status);
+    if (matchLine) card.appendChild(matchLine);
     if (c.note) card.appendChild(el('p', c.note));
     card.appendChild(links);
     card.hidden = false;

@@ -88,8 +88,34 @@
         </select></div>
     </div>
 
-    <label for="e-video">Film link</label>
+    <label for="e-video">YouTube link</label>
     <input id="e-video" type="url" placeholder="https://youtube.com/…">
+    <label for="e-insta">Instagram link</label>
+    <input id="e-insta" type="url" placeholder="https://instagram.com/…">
+    <label for="e-tiktok">TikTok link</label>
+    <input id="e-tiktok" type="url" placeholder="https://tiktok.com/…">
+
+    <fieldset class="match-box">
+      <legend>Match <span class="hint">leave the name empty if there wasn’t one</span></legend>
+      <label for="e-m-with">Played against</label>
+      <input id="e-m-with" autocomplete="off" placeholder="e.g. Sam from the club">
+      <div class="pair">
+        <div><label for="e-m-result">Result</label>
+          <select id="e-m-result">
+            <option value="won">I won</option>
+            <option value="lost">They won</option>
+            <option value="halved">All square</option>
+          </select></div>
+        <div><label for="e-m-by">Who donated</label>
+          <select id="e-m-by">
+            <option value="them">They did</option>
+            <option value="me">I did</option>
+            <option value="both">Both of us</option>
+          </select></div>
+      </div>
+      <label for="e-m-gift">Donated to BetterMan ($)</label>
+      <input id="e-m-gift" type="number" min="0" step="1" inputmode="numeric">
+    </fieldset>
 
     <label for="e-note">The story <span class="hint">shows on the course’s page</span></label>
     <textarea id="e-note" rows="6"></textarea>

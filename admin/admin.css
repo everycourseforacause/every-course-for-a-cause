@@ -43,3 +43,5 @@
 .google-post h3 { margin: 0; font-size: 1.05rem; }
 .google-post p { margin: 0; }
 .google-post .btn { justify-self: start; }
+.match-box { border: 1px solid var(--rule); border-radius: 6px; padding: .6rem .9rem 1rem; margin: .4rem 0 0; display: grid; gap: .35rem; }
+.match-box legend { font-weight: 700; padding: 0 .3rem; }

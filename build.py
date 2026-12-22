@@ -336,6 +336,21 @@ def directions(c):
     return "https://www.google.com/maps/search/?api=1&amp;query=" + query + place
 
 
+def match_text(c):
+    """The match at this club, if there was one: ("Beat Sam", "Sam gave $50 to BetterMan")."""
+    m = c.get("match")
+    if not m or not m.get("with"):
+        return None, None
+    who = m["with"]
+    result = {"won": f"Beat {who}", "lost": f"Lost to {who}"}.get(m.get("result"), f"All square with {who}")
+    gift = None
+    if m.get("gift"):
+        amount = f'${m["gift"]:,g}'
+        gift = {"me": f"I gave {amount} to {CHARITY}", "both": f"We each gave {amount} to {CHARITY}"}.get(
+            m.get("by"), f"{who} gave {amount} to {CHARITY}")
+    return result, gift
+
+
 def google_place(c):
     """The club's listing on Google Maps, by its place ID."""
     query = urllib.parse.quote_plus(f'{c["name"]}, {c["town"]}, New Zealand')
@@ -614,6 +629,7 @@ def main():
     slim = [
         dict(id=c["id"], n=c["name"], t=c["town"], d=c["district"], h=c["holes"], u=c["url"],
              ll=[c["lat"], c["lng"]], p=c["played"], s=c["score"], k=c["kiwis"], g=c["place"], v=c["video"], note=c["note"],
+             ig=c.get("instagram"), tt=c.get("tiktok"), m=" · ".join(x for x in match_text(c) if x) or None,
              ph=photo_src(c["photos"][0], small=True) if c.get("photos") else None,
              o=number.get(c["id"]), r=roads.get(c["id"]))
         for c in clubs_az
@@ -887,14 +903,22 @@ def main():
                 facts.append(("Played", nice_date(c["played"])))
                 if c["score"]:
                     facts.append(("Score", c["score"]))
+                result, gift = match_text(c)
+                if result:
+                    facts.append(("Match", esc(result)))
+                if gift:
+                    facts.append(("Donated", esc(gift)))
                 rating = (kiwi_row(c["kiwis"], "../../") + f' {c["kiwis"]:g} out of 5') if c["kiwis"] else "To come"
                 facts.append(("Kiwi rating", rating))
                 story = (f'<h2>Played {nice_date(c["played"])}</h2><p class="fine">One of the {total} South Island '
                          f'golf clubs I’m playing between December 2026 and June 2027 to raise money for <a href="{BETTERMAN}" rel="noopener">'
                          f'BetterMan</a> and men’s mental health.</p>')
                 story += f'<p>{esc(c["note"])}</p>' if c["note"] else "<p>The write-up is on its way.</p>"
-                if c["video"]:
-                    story += f'<p class="actions"><a class="btn btn-flag" href="{esc(c["video"])}" rel="noopener">Watch the round</a></p>'
+                films = [(c.get("video"), "Watch on YouTube", "btn btn-flag"), (c.get("instagram"), "Instagram", "btn"),
+                         (c.get("tiktok"), "TikTok", "btn")]
+                films = "".join(f'<a class="{cls}" href="{esc(url)}" rel="noopener">{label}</a>' for url, label, cls in films if url)
+                if films:
+                    story += f'<p class="actions">{films}</p>'
             else:
                 facts.append(("Kiwi rating", kiwi_row(0, "../../") + " Not yet rated"))
                 story = (f'<h2>Still to play</h2><p>I’m Cody Nelson, and between December 2026 and June 2027 I’m playing every golf club on '

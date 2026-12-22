@@ -134,6 +134,13 @@
     $('#e-score').value = c.score || '';
     $('#e-kiwis').value = c.kiwis ? String(c.kiwis) : '';
     $('#e-video').value = c.video || '';
+    $('#e-insta').value = c.instagram || '';
+    $('#e-tiktok').value = c.tiktok || '';
+    var m = c.match || {};
+    $('#e-m-with').value = m.with || '';
+    $('#e-m-result').value = m.result || 'won';
+    $('#e-m-by').value = m.by || 'them';
+    $('#e-m-gift').value = m.gift == null ? '' : m.gift;
     $('#e-note').value = c.note || '';
     $('#e-holes').value = c.holes || '';
     $('#e-site').value = c.website || '';
@@ -155,18 +162,39 @@
     var k = Number($('#e-kiwis').value);
     var stars = !k ? 'your stars' : (k % 1 ? Math.floor(k) + ' or ' + Math.ceil(k) + ' stars (it’s ' + k + ' kiwis here)'
                                           : k + (k === 1 ? ' star' : ' stars') + ' (your Kiwi rating)');
-    $('#e-google-how').textContent = 'Copies the story, then opens ' + c.name + '’s “Write a review” on Google. ' +
+    $('#e-google-how').textContent = 'Copies the story, your score and the match, then opens ' + c.name + '’s “Write a review” on Google. ' +
       'Sign in if it asks, give it ' + stars + ', paste the story, add your photos and post.';
     $('#e-google-btn').disabled = !note;
     $('#e-google-msg').textContent = note ? '' : 'Write the story above first.';
   }
+  $('#e-m-result').addEventListener('change', function () {
+    $('#e-m-by').value = { won: 'them', lost: 'me', halved: 'both' }[this.value];
+  });
+
+  // what goes in the Google review: the story, then the score and the match
+  function googleText() {
+    var lines = [$('#e-note').value.trim()];
+    var score = $('#e-score').value.trim();
+    if (score) lines.push('Shot ' + score + '.');
+    var who = $('#e-m-with').value.trim();
+    if (who) {
+      var r = $('#e-m-result').value, gift = $('#e-m-gift').value, by = $('#e-m-by').value;
+      var line = r === 'won' ? 'Played a match against ' + who + ' and won.'
+               : r === 'lost' ? 'Played a match against ' + who + ' and lost.'
+               : 'Played a match against ' + who + ': all square.';
+      if (gift) line += ' ' + (by === 'me' ? 'I gave $' : by === 'both' ? 'We each gave $' : who + ' gave $') + gift + ' to BetterMan.';
+      lines.push(line);
+    }
+    return lines.join('\n\n');
+  }
+
   ['#e-played', '#e-kiwis', '#e-note'].forEach(function (id) {
     $(id).addEventListener('input', googleBox);
     $(id).addEventListener('change', googleBox);
   });
   $('#e-google-btn').addEventListener('click', function () {
-    var note = $('#e-note').value.trim(), msg = $('#e-google-msg');
-    var done = function () { msg.textContent = 'Story copied. In Google’s box, press and hold, then Paste.'; };
+    var note = googleText(), msg = $('#e-google-msg');
+    var done = function () { msg.textContent = 'Copied. In Google’s box, press and hold, then Paste.'; };
     var fail = function () { msg.textContent = 'Couldn’t copy by itself: select the story above and copy it.'; };
     // copy while this page still has focus, then open Google inside the same tap so it isn't blocked as a pop-up
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(note).then(done, fail);
@@ -194,6 +222,12 @@
     c.score = val('#e-score');
     c.kiwis = $('#e-kiwis').value ? Number($('#e-kiwis').value) : null;
     c.video = val('#e-video');
+    c.instagram = val('#e-insta');
+    c.tiktok = val('#e-tiktok');
+    c.match = val('#e-m-with') ? {
+      with: val('#e-m-with'), result: $('#e-m-result').value, by: $('#e-m-by').value,
+      gift: $('#e-m-gift').value === '' ? null : Number($('#e-m-gift').value)
+    } : null;
     c.note = val('#e-note');
     c.holes = $('#e-holes').value ? Number($('#e-holes').value) : null;
     c.website = val('#e-site');

@@ -329,6 +329,7 @@ section { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
 .club-card { position: absolute; left: 1rem; bottom: 1rem; z-index: 5; width: min(23rem, calc(100% - 2rem)); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 0; padding: 1.1rem 1.2rem 1.2rem; box-shadow: 0 10px 30px rgba(16, 35, 63, .22); }
 .club-card h3 { font-size: 1.05rem; margin: 0 2rem .3rem 0; }
 .club-card p { margin: 0 0 .5rem; font-size: .97rem; }
+.club-card .match-line { margin: -.2rem 0 0; font-size: .92rem; }
 .club-card .status { display: flex; align-items: center; gap: .45rem; font-weight: 600; }
 .club-card .links { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
 .club-card .btn { padding: .7rem .85rem; font-size: .7rem; letter-spacing: .1em; }
