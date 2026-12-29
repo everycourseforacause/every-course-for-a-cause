@@ -648,6 +648,7 @@ dt .kiwis { margin: 0 0 0 .5rem; }
 .hero2-three { font: 700 clamp(1rem, 2vw, 1.2rem) var(--text); letter-spacing: .02em; margin: 0 0 .9rem; }
 .hero2-box .lead { font-size: 1.05rem; color: #c9d2de; max-width: 32em; margin: 0 auto 1.8rem; }
 .hero2-box .lead a { color: #fff; }
+.hero2-box .lead strong { display: block; color: #fff; font-size: 1.15rem; line-height: 1.45; margin-bottom: .7rem; text-wrap: balance; }
 .hero2 .actions { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: center; margin: 0; }
 /* the one Donate button, as wide as the tracker under it */
 .hero2 .actions .btn-amber { width: 100%; max-width: 27rem; text-align: center; font-size: .95rem; padding: 1.05rem 1.5rem; }
