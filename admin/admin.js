@@ -132,7 +132,16 @@
     $('#e-where').textContent = c.town + ' · ' + c.district;
     $('#e-played').value = c.played || '';
     $('#e-score').value = c.score || '';
-    $('#e-kiwis').value = c.kiwis ? String(c.kiwis) : '';
+    // a rating between the halves, such as 4.6, gets its own choice so saving doesn't lose it
+    var k = $('#e-kiwis'), own = k.querySelector('.own');
+    if (own) own.remove();
+    k.value = c.kiwis ? String(c.kiwis) : '';
+    if (c.kiwis && k.value !== String(c.kiwis)) {
+      own = new Option(String(c.kiwis));
+      own.className = 'own';
+      k.add(own);
+      k.value = String(c.kiwis);
+    }
     $('#e-video').value = c.video || '';
     $('#e-insta').value = c.instagram || '';
     $('#e-tiktok').value = c.tiktok || '';
