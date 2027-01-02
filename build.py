@@ -105,7 +105,7 @@ DISTRICTS = [
               "West Coast through Westport, Greymouth and Hokitika to Whataroa.",
          more="{A[Nelson and Tasman]} of the clubs sit around Nelson and Tasman Bay and {a[Marlborough]} are "
               "in Marlborough, including Nopera Bay out in Kenepuru Sound. The West Coast has {a[West Coast]}, strung along more than 300 kilometres of "
-              "road from Karamea down to Whataroa. Reefton is one of only two 12-hole courses on the card."),
+              "road from Karamea down to Whataroa. Reefton is one of only three 12-hole courses on the card."),
     dict(slug="canterbury", name="Canterbury",
          title="Christchurch & Canterbury Golf Courses: All {n} Clubs",
          h1="Golf courses in Christchurch and Canterbury",
